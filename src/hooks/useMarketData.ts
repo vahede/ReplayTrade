@@ -4,6 +4,10 @@ import { SIX_MONTHS_MS, TIME_FRAME_MS, binanceSymbolFor, marketSourceFor, oandaI
 import { fetchHistoricalCandles, fetchOandaCandles } from '../services/marketDataService';
 import type { LoadProgress } from '../services/marketDataService';
 import { generateDemoData } from '../utils/demoDataGenerator';
+import { getOandaEnv } from '../services/marketDataService';
+import { fetchStockCandles, hasAlpacaCredentials } from '../services/stockDataService';
+import { loadCachedCandles, saveCachedCandles } from '../services/candleCache';
+import { normalizeCandles } from '../utils/candleUtils';
 
 export interface DataRange {
   from: number;
@@ -18,6 +22,7 @@ interface UseMarketDataResult {
   error: string | null;
   range: DataRange | null;
   totalBatches: number;
+  cacheStatus: 'network' | 'fresh' | 'offline' | null;
   load: (symbol: string, timeframe: Timeframe, opts?: { demo?: boolean; source?: DataSourceOption }) => Promise<void>;
   useDemoData: (symbol: string, timeframe: Timeframe) => void;
   clearError: () => void;
@@ -42,6 +47,7 @@ export function useMarketData(): UseMarketDataResult {
   const [error, setError] = useState<string | null>(null);
   const [range, setRange] = useState<DataRange | null>(null);
   const [totalBatches, setTotalBatches] = useState(0);
+  const [cacheStatus, setCacheStatus] = useState<'network' | 'fresh' | 'offline' | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
 
@@ -59,6 +65,7 @@ export function useMarketData(): UseMarketDataResult {
       setError(null);
       setProgress(null);
       setTotalBatches(0);
+      setCacheStatus(null);
       setRange(null);
 
       const { from, to } = sixMonthRange();
@@ -88,24 +95,46 @@ export function useMarketData(): UseMarketDataResult {
           }
         };
         const source = opts?.source ?? marketSourceFor(symbol);
-        const result =
-          source === 'oanda'
+        const cacheKey = `${source}:${source === 'oanda' ? getOandaEnv() + ':' : ''}${symbol}:${timeframe}`;
+        const end = source === 'alpaca' ? to - 16 * 60_000 : to;
+        const cached = await loadCachedCandles(cacheKey);
+        if (controller.signal.aborted) return;
+        const interval = TIME_FRAME_MS[timeframe];
+        const fresh = cached && cached.from <= from && cached.to >= end - Math.max(15 * 60_000, interval) && cached.to <= end && Date.now() - cached.fullAt < 7 * 86400_000;
+        const incremental = cached && cached.from <= from && cached.to < end && cached.to >= from && Date.now() - cached.fullAt < 7 * 86400_000;
+        const start = incremental ? Math.max(from, cached.to - 2 * interval) : from;
+        const fetchRange = async (): Promise<Candle[]> => source === 'alpaca' ? fetchStockCandles(symbol, timeframe, start, end, controller.signal, onProgress) : source === 'oanda'
             ? await fetchOandaCandles({
                 instrument: oandaInstrumentFor(symbol),
                 timeframe,
-                startTime: from,
-                endTime: to,
+                startTime: start,
+                endTime: end,
                 signal: controller.signal,
                 onProgress,
               })
             : await fetchHistoricalCandles({
                 symbol: binanceSymbolFor(symbol),
                 interval: timeframe,
-                startTime: from,
-                endTime: to,
+                startTime: start,
+                endTime: end,
                 signal: controller.signal,
                 onProgress,
               });
+        let result: Candle[];
+        let status: 'network' | 'fresh' | 'offline' = 'network';
+        if (cached && (fresh || (source === 'alpaca' && !hasAlpacaCredentials() && Date.now() - cached.fullAt < 14 * 86400_000))) {
+          result = cached.candles.filter((c) => c.time * 1000 >= from && c.time * 1000 <= end);
+          status = fresh ? 'fresh' : 'offline';
+        } else {
+          const fetched = await fetchRange();
+          // Update duplicate timestamps with the new bar, while keeping cached bars
+          // in a session/weekend gap or on a non-aligned API range boundary.
+          const merged = new Map<number, Candle>();
+          if (incremental && cached) for (const c of cached.candles) merged.set(c.time, c);
+          for (const c of fetched) merged.set(c.time, c);
+          result = normalizeCandles([...merged.values()]).filter((c) => c.time * 1000 >= from && c.time * 1000 <= end);
+          if (result.length && !controller.signal.aborted) await saveCachedCandles(cacheKey, result, from, end, incremental && cached ? cached.fullAt : Date.now());
+        }
         if (controller.signal.aborted) return;
         if (result.length === 0) {
           setError('行情服务未返回该时间范围内的K线数据。');
@@ -122,6 +151,7 @@ export function useMarketData(): UseMarketDataResult {
           return;
         }
         setCandles(result);
+        setCacheStatus(status);
         setSource(source);
         setRange({ from: first.time, to: last.time });
         setProgress({ loadedBatches: lastBatches, totalBatches: lastBatches, pct: 100 });
@@ -152,6 +182,7 @@ export function useMarketData(): UseMarketDataResult {
     error,
     range,
     totalBatches,
+    cacheStatus,
     load,
     useDemoData,
     clearError,

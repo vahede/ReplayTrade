@@ -149,6 +149,11 @@ export function MarketSelector({
               <Radio size={9} /> OANDA
             </span>
           )}
+          {source === 'alpaca' && (
+            <span className="ml-auto flex items-center gap-1 rounded-sm border border-accent/60 bg-accent-dim px-1.5 py-px text-[9px] font-semibold uppercase text-accent">
+              <Radio size={9} /> Alpaca · 延迟历史行情
+            </span>
+          )}
           {source === 'demo' && (
             <span className="ml-auto rounded-sm border border-yellow-500/50 bg-yellow-500/10 px-1.5 py-px text-[9px] font-semibold uppercase text-yellow-400">
               模拟数据

@@ -88,6 +88,11 @@ export function Header({
             OANDA
           </span>
         )}
+          {source === 'alpaca' && (
+          <span className="ml-1 rounded-sm border border-accent/60 bg-accent-dim px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-accent">
+            Alpaca · 延迟历史行情
+          </span>
+        )}
       </div>
 
       <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-2">
