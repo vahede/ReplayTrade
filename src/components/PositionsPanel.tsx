@@ -30,8 +30,8 @@ export function PositionsPanel({
     return (
       <div className="flex flex-col items-center justify-center gap-2 px-4 py-10 text-center">
         <Crosshair size={22} className="text-bg-border" />
-        <p className="text-[12px] text-text-muted">No open positions</p>
-        <p className="text-[10px] text-text-muted">Place a simulated trade from the order panel.</p>
+        <p className="text-[12px] text-text-muted">暂无持仓</p>
+        <p className="text-[10px] text-text-muted">可通过交易面板进行模拟下单。</p>
       </div>
     );
   }
@@ -54,15 +54,15 @@ export function PositionsPanel({
                     p.direction === 'long' ? 'bg-up-dim text-up' : 'bg-down-dim text-down'
                   }`}
                 >
-                  {p.direction === 'long' ? 'LONG' : 'SHORT'}
+                  {p.direction === 'long' ? '多头' : '空头'}
                 </span>
                 {p.stopLoss === p.entryPrice && (
                   <span className="rounded-sm bg-accent-dim px-1 py-px text-[9px] font-semibold text-accent">
-                    SL = Breakeven
+                    止损已移至保本价
                   </span>
                 )}
                 {p.quantity !== p.remaining && (
-                  <span className="text-[10px] text-text-muted">{p.remaining} left</span>
+                  <span className="text-[10px] text-text-muted">剩余 {p.remaining}</span>
                 )}
               </div>
               <div className={`rounded-sm px-1.5 py-0.5 text-right font-mono transition-all ${pnl >= 0 ? 'bg-up-dim text-up' : 'bg-down-dim text-down'}`}>
@@ -72,19 +72,19 @@ export function PositionsPanel({
               </div>
             </div>
             <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1 text-[10px]">
-              <Meta label="Entry" value={formatPrice(p.entryPrice, decimals)} />
-              <Meta label="Mark" value={formatPrice(currentPrice, decimals)} />
-              <Meta label="Qty" value={String(p.remaining)} />
-              <Meta label="Value" value={formatCurrency(value)} />
+              <Meta label="开仓价" value={formatPrice(p.entryPrice, decimals)} />
+              <Meta label="当前价格" value={formatPrice(currentPrice, decimals)} />
+              <Meta label="数量" value={String(p.remaining)} />
+              <Meta label="市值" value={formatCurrency(value)} />
               <Meta
-                label="Stop"
+                label="止损价"
                 value={p.stopLoss !== null ? formatPrice(p.stopLoss, decimals) : '—'}
               />
               <Meta
-                label="Take-profit"
+                label="止盈价"
                 value={p.takeProfit !== null ? formatPrice(p.takeProfit, decimals) : '—'}
               />
-              <Meta label="Risk" value={risk !== null ? formatCurrency(risk) : '—'} />
+              <Meta label="风险金额" value={risk !== null ? formatCurrency(risk) : '—'} />
               <Meta
                 label="R"
                 value={r !== null ? `${r >= 0 ? '+' : ''}${r.toFixed(2)}R` : '—'}
@@ -92,10 +92,10 @@ export function PositionsPanel({
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
               <ActionBtn onClick={() => onClose(p.id)} tone="danger">
-                Close Position
+                全部平仓
               </ActionBtn>
-              <ActionBtn onClick={() => onCloseHalf(p.id)}>Close 50%</ActionBtn>
-              <ActionBtn onClick={() => onMoveStop(p.id)}>Move SL → Entry</ActionBtn>
+              <ActionBtn onClick={() => onCloseHalf(p.id)}>平仓50%</ActionBtn>
+              <ActionBtn onClick={() => onMoveStop(p.id)}>止损移至开仓价</ActionBtn>
             </div>
           </div>
         );

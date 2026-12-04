@@ -33,46 +33,46 @@ const STEPS: Step[] = [
   {
     id: 'welcome',
     icon: <CandlestickChart size={22} className="text-accent" />,
-    title: 'Welcome to ReplayTrade',
-    body: 'A practice trading terminal for bar-by-bar replay. Study any supported market, backtest your decisions, and keep a full paper-trading record — all in your browser.',
-    kbd: ['Alt+H', 'Shortcuts'],
+    title: '欢迎使用 ReplayTrade',
+    body: '逐根K线回放的模拟交易终端。直接在浏览器中复盘历史行情、验证交易决策并记录完整交易过程。',
+    kbd: ['Alt+H', '快捷键'],
     stats: [
-      { label: 'Markets', value: '5' },
-      { label: 'Timeframes', value: '7' },
-      { label: 'Demo balance', value: '$10k' },
+      { label: '交易市场', value: '5' },
+      { label: 'K线周期', value: '7' },
+      { label: '模拟账户资金', value: '$10k' },
     ],
   },
   {
     id: 'replay',
     icon: <Play size={22} className="text-accent" />,
-    title: 'Bar-by-bar replay',
-    body: 'Click "Start Replay", hover any candle to pick the starting bar, then step forward at your own speed. Only revealed candles are shown, so you never see the future.',
-    kbd: ['Space', 'Play / pause'],
+    title: '逐根K线回放',
+    body: '点击「开始回放」手动选择K线，或点击「随机回放」自动选择起点，再按自己的节奏播放。回放时仅显示已揭示的行情。',
+    kbd: ['空格键', '播放 / 暂停'],
     stats: [
-      { label: 'Reveal', value: 'Step-by-step' },
-      { label: 'Speeds', value: '0.25x – 10x' },
+      { label: '回放方式', value: '逐根播放' },
+      { label: '播放速度', value: '0.25倍 – 10倍' },
     ],
   },
   {
     id: 'trading',
     icon: <Target size={22} className="text-accent" />,
-    title: 'Paper trading with risk built in',
-    body: 'Place orders with stop-loss and take-profit from the Trade Panel. Every closed trade is scored with its R-multiple and feeds your statistics and equity curve.',
-    kbd: ['→', 'Next candle'],
+    title: '支持风险管理的模拟交易',
+    body: '通过交易面板下单并设置止损、止盈。每笔平仓交易都会记录R倍数，并计入交易统计和净值曲线。',
+    kbd: ['→', '下一根K线'],
     stats: [
-      { label: 'R-multiple', value: 'Tracked' },
-      { label: 'Stats', value: 'Live' },
+      { label: 'R倍数', value: '自动记录' },
+      { label: '交易统计', value: '实时' },
     ],
   },
   {
     id: 'shortcuts',
     icon: <Keyboard size={22} className="text-accent" />,
-    title: 'Keyboard-first, like a real terminal',
-    body: 'Timeframes 1–7, arrow keys to step, +/- for speed, F for fullscreen. Open this tour again any time with Alt+H.',
-    kbd: ['1–7', 'Timeframes'],
+    title: '快捷键操作',
+    body: '数字键1–7切换周期，方向键逐根回放，+/-调整速度，F切换全屏，Alt+H打开快捷键帮助。',
+    kbd: ['1–7', 'K线周期'],
     stats: [
-      { label: 'Shortcuts', value: '12+' },
-      { label: 'Undo drawings', value: 'Ctrl+Z' },
+      { label: '快捷键', value: '12+' },
+      { label: '撤销绘图', value: 'Ctrl+Z' },
     ],
   },
 ];
@@ -105,21 +105,21 @@ export function OnboardingOverlay({ open, onClose }: OnboardingOverlayProps) {
       title={
         <span className="flex items-center gap-2">
           <CandlestickChart size={16} className="text-accent" />
-          ReplayTrade Quick Tour
+          ReplayTrade 快速入门
         </span>
       }
-      subtitle="Takes about 20 seconds"
+      subtitle="约20秒即可了解主要功能"
       labelledBy="onboarding-title"
       onClose={finish}
       footer={
         <>
           {isLast ? (
             <Button variant="primary" size="lg" onClick={finish} autoFocus>
-              Start Trading
+              开始交易
             </Button>
           ) : (
             <Button variant="primary" size="lg" onClick={() => setStep((s) => s + 1)} autoFocus>
-              Next
+              下一步
             </Button>
           )}
           <div className="flex items-center justify-between">
@@ -128,7 +128,7 @@ export function OnboardingOverlay({ open, onClose }: OnboardingOverlayProps) {
               disabled={step === 0}
               className="text-[11px] font-semibold text-text-secondary hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Back
+              返回
             </button>
             <div className="flex items-center gap-1.5" aria-hidden="true">
               {STEPS.map((s, i) => (
@@ -144,7 +144,7 @@ export function OnboardingOverlay({ open, onClose }: OnboardingOverlayProps) {
               onClick={finish}
               className="text-[11px] font-semibold text-text-muted hover:text-text-secondary"
             >
-              Skip
+              跳过
             </button>
           </div>
         </>
@@ -156,7 +156,7 @@ export function OnboardingOverlay({ open, onClose }: OnboardingOverlayProps) {
             {current.icon}
           </div>
           <div>
-            <Badge tone="accent">Step {step + 1} of {STEPS.length}</Badge>
+            <Badge tone="accent">第 {step + 1} / {STEPS.length} 步</Badge>
             <h3 className="mt-1 text-[15px] font-bold text-text-primary">{current.title}</h3>
           </div>
         </div>

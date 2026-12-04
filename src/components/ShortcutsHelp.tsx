@@ -2,24 +2,24 @@ import { Button, Modal } from './ui';
 
 const GROUPS: { title: string; items: [string, string][] }[] = [
   {
-    title: 'Replay',
+    title: '回放',
     items: [
-      ['Space', 'Play / pause'],
-      ['→', 'Next candle'],
-      ['←', 'Previous candle'],
-      ['Shift + →', 'Skip 5 candles'],
-      ['Shift + ←', 'Skip back 5 candles'],
-      ['+ / -', 'Replay speed'],
-      ['Esc', 'Exit replay'],
+      ['空格键', '播放 / 暂停'],
+      ['→', '下一根K线'],
+      ['←', '上一根K线'],
+      ['Shift + →', '前进5根K线'],
+      ['Shift + ←', '后退5根K线'],
+      ['+ / -', '回放速度'],
+      ['Esc', '退出回放'],
     ],
   },
   {
-    title: 'Markets',
+    title: '交易市场',
     items: [
-      ['1 – 7', 'Switch timeframe'],
-      ['F', 'Toggle fullscreen'],
-      ['Alt + H', 'This help panel'],
-      ['Ctrl + Z', 'Undo drawing'],
+      ['1 – 7', '切换K线周期'],
+      ['F', '切换全屏'],
+      ['Alt + H', '打开帮助面板'],
+      ['Ctrl + Z', '撤销绘图'],
     ],
   },
 ];
@@ -35,13 +35,13 @@ function Kbd({ children }: { children: string }) {
 export function ShortcutsHelp({ onClose }: { onClose: () => void }) {
   return (
     <Modal
-      title="Keyboard Shortcuts"
-      subtitle="Drive the terminal like a pro"
+      title="键盘快捷键"
+      subtitle="使用快捷键提升操作效率"
       labelledBy="shortcuts-title"
       onClose={onClose}
       footer={
         <Button variant="primary" onClick={onClose} autoFocus>
-          Got it
+          知道了
         </Button>
       }
     >
@@ -63,8 +63,7 @@ export function ShortcutsHelp({ onClose }: { onClose: () => void }) {
         ))}
       </div>
       <p className="mt-4 border-t border-bg-border pt-3 text-[11px] leading-snug text-text-muted">
-        Shortcuts are ignored while typing in an input field. Tip: the right arrow reveals one
-        candle at a time — the core of bar replay.
+        输入框中输入时快捷键不生效。提示：按右方向键可逐根显示K线。
       </p>
     </Modal>
   );

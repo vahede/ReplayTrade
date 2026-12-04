@@ -139,7 +139,7 @@ export function TradePanel({
       <div
         className="grid grid-cols-2 gap-1 rounded-sm border border-bg-border bg-bg-panel p-1"
         role="tablist"
-        aria-label="Order direction"
+        aria-label="交易方向"
       >
         <button
           role="tab"
@@ -149,7 +149,7 @@ export function TradePanel({
             direction === 'long' ? 'bg-up text-white' : 'text-text-secondary hover:bg-bg-hover'
           }`}
         >
-          Buy / Long
+          买入 / 做多
         </button>
         <button
           role="tab"
@@ -159,14 +159,14 @@ export function TradePanel({
             direction === 'short' ? 'bg-down text-white' : 'text-text-secondary hover:bg-bg-hover'
           }`}
         >
-          Sell / Short
+          卖出 / 做空
         </button>
       </div>
 
       <div className="flex flex-col gap-2.5">
         <div>
           <label htmlFor="tp-qty" className={labelCls}>
-            Quantity
+            交易数量
           </label>
           <input
             id="tp-qty"
@@ -178,12 +178,12 @@ export function TradePanel({
             onChange={(e) => setQuantityStr(e.target.value)}
             className={inputCls(submitted && draft.quantity <= 0)}
             placeholder="0.0"
-            aria-label="Quantity"
+            aria-label="交易数量"
           />
         </div>
         <div>
           <label htmlFor="tp-entry" className={labelCls}>
-            Entry price
+            开仓价
           </label>
           <input
             id="tp-entry"
@@ -196,13 +196,13 @@ export function TradePanel({
               setEntryStr(e.target.value);
             }}
             className={inputCls(submitted && draft.entryPrice <= 0)}
-            aria-label="Entry price"
+            aria-label="开仓价"
           />
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label htmlFor="tp-sl" className={labelCls}>
-              Stop-loss
+              止损价
             </label>
             <input
               id="tp-sl"
@@ -212,13 +212,13 @@ export function TradePanel({
               value={slStr}
               onChange={(e) => setSlStr(e.target.value)}
               className={inputCls(slInvalid)}
-              placeholder="Optional"
-              aria-label="Stop loss"
+              placeholder="选填"
+              aria-label="止损价"
             />
           </div>
           <div>
             <label htmlFor="tp-tp" className={labelCls}>
-              Take-profit
+              止盈价
             </label>
             <input
               id="tp-tp"
@@ -228,23 +228,23 @@ export function TradePanel({
               value={tpStr}
               onChange={(e) => setTpStr(e.target.value)}
               className={inputCls(tpInvalid)}
-              placeholder="Optional"
-              aria-label="Take profit"
+              placeholder="选填"
+              aria-label="止盈价"
             />
           </div>
         </div>
 
         <div>
-          <div className={labelCls}>Risk tools</div>
+          <div className={labelCls}>风险管理</div>
           <div className="flex flex-wrap gap-1">
             <QuickBtn onClick={() => applySlPct(0.01)} disabled={disabled}>
-              SL 1%
+              止损1%
             </QuickBtn>
             <QuickBtn onClick={() => applyTpPct(0.02)} disabled={disabled}>
-              TP 2%
+              止盈2%
             </QuickBtn>
             <QuickBtn onClick={() => applyTpPct(0.03)} disabled={disabled}>
-              TP 3%
+              止盈3%
             </QuickBtn>
             <QuickBtn onClick={() => applyTpRatio(2)} disabled={disabled || draft.stopLoss === null}>
               1 : 2
@@ -253,7 +253,7 @@ export function TradePanel({
               1 : 3
             </QuickBtn>
             <QuickBtn onClick={() => applyRiskQty(1)} disabled={disabled || draft.stopLoss === null}>
-              Qty = 1% risk
+              按1%风险计算仓位
             </QuickBtn>
           </div>
         </div>
@@ -261,26 +261,26 @@ export function TradePanel({
 
       <div className="rounded-sm border border-bg-border bg-bg-panel p-2.5 font-mono text-[11px]">
         <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
-          Order preview
+          订单预览
         </div>
         <dl className="space-y-1">
-          <Row label="Position value" value={formatCurrency(preview.positionValue)} />
+          <Row label="持仓金额" value={formatCurrency(preview.positionValue)} />
           <Row
-            label="Est. risk"
+            label="预计风险金额"
             value={formatCurrency(preview.estimatedRisk)}
             tone={preview.estimatedRisk > 0 ? 'down' : undefined}
           />
           <Row
-            label="Potential reward"
+            label="预期收益"
             value={formatCurrency(preview.potentialReward)}
             tone={preview.potentialReward > 0 ? 'up' : undefined}
           />
           <Row
-            label="Risk : Reward"
+            label="风险收益比"
             value={preview.riskRewardRatio !== null ? `1 : ${preview.riskRewardRatio.toFixed(2)}` : '—'}
           />
           <Row
-            label="Risk of balance"
+            label="风险资金占比"
             value={
               availableBalance > 0 && preview.estimatedRisk > 0
                 ? `${((preview.estimatedRisk / availableBalance) * 100).toFixed(2)}%`
@@ -305,11 +305,11 @@ export function TradePanel({
           direction === 'long' ? 'bg-up hover:bg-emerald-600' : 'bg-down hover:bg-red-600'
         }`}
       >
-        {direction === 'long' ? 'Place Buy Order' : 'Place Sell Order'}
+        {direction === 'long' ? '买入开仓' : '卖出开仓'}
       </button>
 
       <p className="text-center text-[10px] text-text-muted">
-        Available: {formatCurrency(availableBalance)}
+        可用资金： {formatCurrency(availableBalance)}
       </p>
 
       {confirmOpen && (
@@ -383,9 +383,9 @@ function ConfirmModal({
       <div className="w-full max-w-sm rounded-md border border-bg-border bg-bg-panel shadow-neo animate-fade-in">
         <div className="flex items-center justify-between border-b border-bg-border px-4 py-3">
           <h2 id="confirm-order-title" className="text-[13px] font-bold text-text-primary">
-            Confirm {draft.direction === 'long' ? 'Buy' : 'Sell'} Order
+            确认 {draft.direction === 'long' ? 'Buy' : 'Sell'} Order
           </h2>
-          <button onClick={onCancel} aria-label="Close" className="text-text-muted hover:text-text-primary">
+          <button onClick={onCancel} aria-label="关闭" className="text-text-muted hover:text-text-primary">
             <X size={16} />
           </button>
         </div>
@@ -393,29 +393,29 @@ function ConfirmModal({
           <div className="flex items-center justify-between rounded-sm bg-bg-elevated px-3 py-2">
             <span className="text-text-secondary">{symbol}</span>
             <span className={`font-bold ${draft.direction === 'long' ? 'text-up' : 'text-down'}`}>
-              {draft.direction === 'long' ? 'BUY / LONG' : 'SELL / SHORT'}
+              {draft.direction === 'long' ? '买入 / 做多' : '卖出 / 做空'}
             </span>
           </div>
           <dl className="mt-3 space-y-1.5">
-            <ConfirmRow label="Quantity" value={String(draft.quantity)} />
-            <ConfirmRow label="Entry price" value={formatPrice(draft.entryPrice, decimals)} />
+            <ConfirmRow label="交易数量" value={String(draft.quantity)} />
+            <ConfirmRow label="开仓价" value={formatPrice(draft.entryPrice, decimals)} />
             <ConfirmRow
-              label="Stop-loss"
+              label="止损价"
               value={draft.stopLoss !== null ? formatPrice(draft.stopLoss, decimals) : '—'}
             />
             <ConfirmRow
-              label="Take-profit"
+              label="止盈价"
               value={draft.takeProfit !== null ? formatPrice(draft.takeProfit, decimals) : '—'}
             />
-            <ConfirmRow label="Position value" value={formatCurrency(preview.positionValue)} />
-            <ConfirmRow label="Est. risk" value={formatCurrency(preview.estimatedRisk)} />
+            <ConfirmRow label="持仓金额" value={formatCurrency(preview.positionValue)} />
+            <ConfirmRow label="预计风险金额" value={formatCurrency(preview.estimatedRisk)} />
             <ConfirmRow
-              label="Risk : Reward"
+              label="风险收益比"
               value={preview.riskRewardRatio !== null ? `1 : ${preview.riskRewardRatio.toFixed(2)}` : '—'}
             />
           </dl>
           <p className="mt-3 text-[10px] text-text-muted">
-            Simulated order only. No real money involved.
+            仅模拟下单，不涉及真实资金。
           </p>
         </div>
         <div className="flex gap-2 border-t border-bg-border px-4 py-3">
@@ -423,7 +423,7 @@ function ConfirmModal({
             onClick={onCancel}
             className="flex-1 rounded-sm border border-bg-border px-3 py-2 text-[12px] font-semibold text-text-secondary hover:bg-bg-hover"
           >
-            Cancel
+            取消
           </button>
           <button
             onClick={onConfirm}
@@ -432,7 +432,7 @@ function ConfirmModal({
               draft.direction === 'long' ? 'bg-up hover:bg-emerald-600' : 'bg-down hover:bg-red-600'
             }`}
           >
-            Confirm
+            确认
           </button>
         </div>
       </div>

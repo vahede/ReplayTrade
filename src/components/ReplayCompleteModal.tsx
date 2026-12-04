@@ -45,11 +45,11 @@ export function ReplayCompleteModal({
         <div className="flex items-center justify-between border-b border-bg-border px-4 py-3">
           <div>
             <h2 id="replay-complete-title" className="text-[14px] font-bold text-text-primary">
-              Replay Complete
+              回放完成
             </h2>
-            <p className="text-[10px] text-text-muted">End of the revealed candle history.</p>
+            <p className="text-[10px] text-text-muted">历史K线已全部回放完成。</p>
           </div>
-          <button onClick={onClose} aria-label="Close dialog" className="text-text-muted hover:text-text-primary">
+          <button onClick={onClose} aria-label="关闭弹窗" className="text-text-muted hover:text-text-primary">
             <X size={16} />
           </button>
         </div>
@@ -57,31 +57,31 @@ export function ReplayCompleteModal({
         <div className="px-4 py-4">
           <div className="flex items-center justify-between rounded-sm bg-bg-elevated px-4 py-3">
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-text-muted">Total P&L</div>
+              <div className="text-[10px] uppercase tracking-wider text-text-muted">总盈亏</div>
               <div className={`font-mono text-[22px] font-bold ${totalPnl >= 0 ? 'text-up' : 'text-down'}`}>
                 {formatCurrency(totalPnl)}
               </div>
               <div className={`font-mono text-[11px] ${totalPnl >= 0 ? 'text-up' : 'text-down'}`}>
-                {formatPct(returnPct)} return
+                收益率 {formatPct(returnPct)}
               </div>
             </div>
             <div className="text-right font-mono text-[12px] text-text-secondary">
               <div>
-                Final balance: <span className="text-text-primary">{formatCurrency(finalBalance)}</span>
+                期末余额： <span className="text-text-primary">{formatCurrency(finalBalance)}</span>
               </div>
               <div>
-                Starting: <span className="text-text-primary">{formatCurrency(startingBalance)}</span>
+                初始资金： <span className="text-text-primary">{formatCurrency(startingBalance)}</span>
               </div>
             </div>
           </div>
 
           <div className="mt-3 grid grid-cols-3 gap-2 font-mono text-[11px]">
-            <MiniStat label="Trades" value={String(trades)} />
-            <MiniStat label="Win rate" value={formatPct(perf.winRate)} />
-            <MiniStat label="Profit factor" value={perf.profitFactor === Infinity ? '∞' : perf.profitFactor.toFixed(2)} />
-            <MiniStat label="Avg win" value={formatCurrency(perf.avgWin)} />
-            <MiniStat label="Avg loss" value={formatCurrency(perf.avgLoss)} />
-            <MiniStat label="Max drawdown" value={formatPct(-perf.maxDrawdown)} />
+            <MiniStat label="交易笔数" value={String(trades)} />
+            <MiniStat label="胜率" value={formatPct(perf.winRate)} />
+            <MiniStat label="盈利因子" value={perf.profitFactor === Infinity ? '∞' : perf.profitFactor.toFixed(2)} />
+            <MiniStat label="平均盈利" value={formatCurrency(perf.avgWin)} />
+            <MiniStat label="平均亏损" value={formatCurrency(perf.avgLoss)} />
+            <MiniStat label="最大回撤" value={formatPct(-perf.maxDrawdown)} />
           </div>
         </div>
 
@@ -91,28 +91,28 @@ export function ReplayCompleteModal({
             autoFocus
             className="rounded-sm bg-accent px-3 py-2 text-[12px] font-bold text-white transition-colors hover:bg-accent-hover"
           >
-            Replay Again
+            重新回放
           </button>
           <button
             onClick={onRandomReplay}
             disabled={!canRandomReplay}
-            title="Start at a random historical candle"
+            title="从随机历史K线开始回放"
             className="flex items-center justify-center gap-1.5 rounded-sm border border-accent/60 bg-accent-dim px-3 py-2 text-[12px] font-bold text-accent transition-colors hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-40 "
           >
-            <Shuffle size={14} /> Random Replay
+            <Shuffle size={14} /> 随机回放
           </button>
           <div className="flex gap-2">
             <button
               onClick={onChooseAnotherStart}
               className="flex-1 rounded-sm border border-bg-border px-3 py-2 text-[12px] font-semibold text-text-secondary hover:bg-bg-hover"
             >
-              Choose Another Start
+              重新选择起点
             </button>
             <button
               onClick={onCreateNewSession}
               className="flex-1 rounded-sm border border-bg-border px-3 py-2 text-[12px] font-semibold text-text-secondary hover:bg-bg-hover"
             >
-              Create New Session
+              新建回放
             </button>
           </div>
         </div>
