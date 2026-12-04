@@ -150,8 +150,8 @@ export function TradingChart({
   const chartRef = useRef<IChartApi | null>(null);
   const candleSeriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
   const volumeSeriesRef = useRef<ISeriesApi<'Histogram'> | null>(null);
-  const emaSeriesRef = useRef<ISeriesApi<'线型'> | null>(null);
-  const smaSeriesRef = useRef<ISeriesApi<'线型'> | null>(null);
+  const emaSeriesRef = useRef<ISeriesApi<'Line'> | null>(null);
+  const smaSeriesRef = useRef<ISeriesApi<'Line'> | null>(null);
   const currentPriceLineRef = useRef<IPriceLine | null>(null);
   const priceLineRefs = useRef<Map<string, IPriceLine[]>>(new Map());
   const markersRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
