@@ -308,7 +308,7 @@ export class DrawingRenderer {
       lines.push(`${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`);
     }
     if (d.labels?.bars && bars > 0) {
-      lines.push(`${Math.round(bars)} bars`);
+      lines.push(`${Math.round(bars)} 根K线`);
     }
     if (d.labels?.time && b.time !== a.time) {
       lines.push(fmtDuration(b.time - a.time));
@@ -338,7 +338,7 @@ export class DrawingRenderer {
     if (x === null) return;
     drawStrokeLine(env.ctx, x, 0, x, env.h, d.style, width, isDraft ? 0.6 : 1);
     if (!isDraft) {
-      const label = `${new Date(p.time * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+      const label = `${new Date(p.time * 1000).toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })}`;
       chip(env.ctx, env.w, x, 4, label, hexToRgba(d.style.strokeColor, 0.95), 'center');
     }
   }
@@ -579,12 +579,12 @@ export class DrawingRenderer {
     hline(targetS.y, '#22c55e', 1, [4, 4]);
 
     const cy0 = Math.min(entryS.y, stopS.y, targetS.y) - 18;
-    chip(ctx, env.w, x0, cy0, `Entry ${fmtPrice(entry, env.decimals)}`, hexToRgba(d.style.strokeColor, 0.92), 'left');
-    chip(ctx, env.w, x0, cy0 - 16, `SL ${fmtPrice(stop, env.decimals)}`, 'rgba(239,68,68,0.92)', 'left');
-    chip(ctx, env.w, x0, cy0 - 32, `TP ${fmtPrice(target, env.decimals)}`, 'rgba(34,197,94,0.92)', 'left');
+    chip(ctx, env.w, x0, cy0, `开仓价 ${fmtPrice(entry, env.decimals)}`, hexToRgba(d.style.strokeColor, 0.92), 'left');
+    chip(ctx, env.w, x0, cy0 - 16, `止损 ${fmtPrice(stop, env.decimals)}`, 'rgba(239,68,68,0.92)', 'left');
+    chip(ctx, env.w, x0, cy0 - 32, `止盈 ${fmtPrice(target, env.decimals)}`, 'rgba(34,197,94,0.92)', 'left');
 
-    const riskTxt = `Risk ${fmtPrice(risk, env.decimals)}`;
-    const rewardTxt = `Reward ${fmtPrice(reward, env.decimals)}`;
+    const riskTxt = `风险 ${fmtPrice(risk, env.decimals)}`;
+    const rewardTxt = `收益 ${fmtPrice(reward, env.decimals)}`;
     const rrTxt = rr !== null ? `R:R ${rr.toFixed(2)}` : 'R:R —';
     if (withRiskInputs && d.risk) {
       const accountSize = d.risk.accountSize;
@@ -592,10 +592,10 @@ export class DrawingRenderer {
       const riskAmount = accountSize * (riskPct / 100);
       const posSize = risk > 0 ? riskAmount / risk : 0;
       const lines = [
-        `Risk $${riskAmount.toFixed(2)} (${riskPct}% of $${accountSize.toLocaleString('en-US')})`,
-        `Reward ${rr !== null ? '$' + (riskAmount * rr).toFixed(2) : '—'}`,
+        `风险 $${riskAmount.toFixed(2)} (${riskPct}%，账户 $${accountSize.toLocaleString('en-US')})`,
+        `收益 ${rr !== null ? '$' + (riskAmount * rr).toFixed(2) : '—'}`,
         rrTxt,
-        `Position size ${posSize.toFixed(4)}`,
+        `仓位数量 ${posSize.toFixed(4)}`,
       ];
       lines.forEach((line, i) => {
         chip(ctx, env.w, x1, cy0 - 32 - i * 16, line, hexToRgba(d.style.strokeColor, 0.92), 'right');
@@ -626,7 +626,7 @@ export class DrawingRenderer {
     chip(ctx, env.w, sb.x, y, `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`, color, 'center');
     if (bars > 0) {
       y -= 16;
-      chip(ctx, env.w, sb.x, y, `${Math.round(bars)} bars`, hexToRgba(d.style.strokeColor, 0.92), 'center');
+      chip(ctx, env.w, sb.x, y, `${Math.round(bars)} 根K线`, hexToRgba(d.style.strokeColor, 0.92), 'center');
     }
     y -= 16;
     chip(ctx, env.w, sb.x, y, fmtDuration(b.time - a.time), hexToRgba(d.style.strokeColor, 0.92), 'center');

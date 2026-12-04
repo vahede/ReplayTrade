@@ -73,15 +73,15 @@ async function fetchKlines(
   const res = await fetch(`${BINANCE_KLINES_URL}?${params.toString()}`, { signal });
   if (!res.ok) {
     if (res.status === 418 || res.status === 429) {
-      throw new Error('Rate limit reached. Waiting and retrying…');
+      throw new Error('请求频率超限，正在等待重试…');
     }
     if (res.status === 451) {
-      throw new Error('Market data is not available from your region.');
+      throw new Error('当前地区无法访问该行情数据源。');
     }
     if (res.status === 400) {
-      throw new Error(`Invalid market data request (${symbol}/${interval}).`);
+      throw new Error(`行情请求参数无效（${symbol}/${interval}）。`);
     }
-    throw new Error(`Market data request failed (HTTP ${res.status}).`);
+    throw new Error(`行情请求失败（HTTP ${res.status}）。`);
   }
   const data: BinanceKlineResponse[] = await res.json();
   return data.map((row) => ({
@@ -168,7 +168,7 @@ export async function fetchHistoricalCandles({
             if (err instanceof DOMException && err.name === 'AbortError') throw err;
             if (err instanceof TypeError) {
               throw new Error(
-                'Network error — could not reach the market data service. Check your connection.',
+                '网络错误：无法连接行情服务，请检查网络连接。',
               );
             }
             retries += 1;
@@ -268,13 +268,13 @@ async function fetchOandaBatch(
     signal,
   });
   if (res.status === 401) {
-    throw new Error('Invalid OANDA API key. Set it under Session → OANDA API key.');
+    throw new Error('OANDA API 密钥无效，请在回放设置中重新配置。');
   }
   if (res.status === 403 || res.status === 429) {
-    throw new Error('OANDA rate limit reached. Try again in a moment.');
+    throw new Error('OANDA 请求频率超限，请稍后重试。');
   }
   if (!res.ok) {
-    throw new Error(`OANDA market data request failed (HTTP ${res.status}).`);
+    throw new Error(`OANDA 行情请求失败（HTTP ${res.status}）。`);
   }
   const data = (await res.json()) as { candles?: OandaCandleRaw[] };
   return data.candles ?? [];
@@ -309,7 +309,7 @@ export async function fetchOandaCandles({
 }: FetchOandaOptions): Promise<Candle[]> {
   const token = getOandaToken();
   if (!token) {
-    throw new Error('OANDA API key not set. Add it under Session → OANDA API key to load XAU/USD.');
+    throw new Error('尚未配置 OANDA API 密钥，请在回放设置中添加后加载 XAU/USD 行情。');
   }
   const env = getOandaEnv();
   const granularity = OANDA_GRANULARITY[timeframe] ?? 'M15';
@@ -348,7 +348,7 @@ export async function fetchOandaCandles({
             if (err instanceof DOMException && err.name === 'AbortError') throw err;
             if (err instanceof TypeError) {
               throw new Error(
-                'Network error — could not reach OANDA. Check your connection.',
+                '网络错误：无法连接 OANDA，请检查网络连接。',
               );
             }
             retries += 1;

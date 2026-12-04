@@ -46,48 +46,48 @@ interface ToolbarGroup {
 const GROUPS: ToolbarGroup[] = [
   {
     id: 'lines',
-    label: 'Line tools',
+    label: '线条工具',
     icon: <Slash size={16} />,
     items: [
-      { id: 'trendLine', icon: <Slash size={14} />, label: 'Trend Line', shortcut: 'T' },
-      { id: 'ray', icon: <TrendingUp size={14} />, label: 'Ray' },
-      { id: 'extendedLine', icon: <ArrowRightLeft size={14} />, label: 'Extended Line' },
-      { id: 'horizontalLine', icon: <Minus size={14} />, label: 'Horizontal Line', shortcut: 'H' },
-      { id: 'verticalLine', icon: <SeparatorVertical size={14} />, label: 'Vertical Line', shortcut: 'L' },
+      { id: 'trendLine', icon: <Slash size={14} />, label: '趋势线', shortcut: 'T' },
+      { id: 'ray', icon: <TrendingUp size={14} />, label: '射线' },
+      { id: 'extendedLine', icon: <ArrowRightLeft size={14} />, label: '延长线' },
+      { id: 'horizontalLine', icon: <Minus size={14} />, label: '水平线', shortcut: 'H' },
+      { id: 'verticalLine', icon: <SeparatorVertical size={14} />, label: '垂直线', shortcut: 'L' },
     ],
   },
   {
     id: 'shapes',
-    label: 'Shape tools',
+    label: '形状工具',
     icon: <Square size={16} />,
     items: [
-      { id: 'rectangle', icon: <Square size={14} />, label: 'Rectangle', shortcut: 'R' },
-      { id: 'circle', icon: <CircleIcon size={14} />, label: 'Circle' },
-      { id: 'ellipse', icon: <CircleIcon size={14} className="scale-y-75" />, label: 'Ellipse' },
-      { id: 'triangle', icon: <Triangle size={14} />, label: 'Triangle' },
-      { id: 'polygon', icon: <Hexagon size={14} />, label: 'Polygon' },
-      { id: 'path', icon: <Pencil size={14} />, label: 'Freehand Path', shortcut: 'P' },
+      { id: 'rectangle', icon: <Square size={14} />, label: '矩形', shortcut: 'R' },
+      { id: 'circle', icon: <CircleIcon size={14} />, label: '圆形' },
+      { id: 'ellipse', icon: <CircleIcon size={14} className="scale-y-75" />, label: '椭圆' },
+      { id: 'triangle', icon: <Triangle size={14} />, label: '三角形' },
+      { id: 'polygon', icon: <Hexagon size={14} />, label: '多边形' },
+      { id: 'path', icon: <Pencil size={14} />, label: '自由画线', shortcut: 'P' },
     ],
   },
   {
     id: 'annotations',
-    label: 'Annotation tools',
+    label: '标注工具',
     icon: <PenTool size={16} />,
     items: [
-      { id: 'arrow', icon: <ArrowUpRight size={14} />, label: 'Arrow', shortcut: 'A' },
-      { id: 'text', icon: <Type size={14} />, label: 'Text', shortcut: 'X' },
-      { id: 'fibRetracement', icon: <Percent size={14} />, label: 'Fibonacci Retracement' },
+      { id: 'arrow', icon: <ArrowUpRight size={14} />, label: '箭头', shortcut: 'A' },
+      { id: 'text', icon: <Type size={14} />, label: '文字', shortcut: 'X' },
+      { id: 'fibRetracement', icon: <Percent size={14} />, label: '斐波那契回撤' },
     ],
   },
   {
     id: 'positions',
-    label: 'Position tools',
+    label: '仓位工具',
     icon: <Scale size={16} />,
     items: [
-      { id: 'longPosition', icon: <ArrowUpRight size={14} />, label: 'Long Position' },
-      { id: 'shortPosition', icon: <ArrowDownRight size={14} />, label: 'Short Position' },
-      { id: 'riskReward', icon: <Scale size={14} />, label: 'Risk / Reward' },
-      { id: 'measure', icon: <Ruler size={14} />, label: 'Measure' },
+      { id: 'longPosition', icon: <ArrowUpRight size={14} />, label: '多头仓位' },
+      { id: 'shortPosition', icon: <ArrowDownRight size={14} />, label: '空头仓位' },
+      { id: 'riskReward', icon: <Scale size={14} />, label: '风险收益比' },
+      { id: 'measure', icon: <Ruler size={14} />, label: '测量' },
     ],
   },
 ];
@@ -95,14 +95,14 @@ const GROUPS: ToolbarGroup[] = [
 const CURSOR_ITEM: ToolbarItem = {
   id: 'select',
   icon: <MousePointer2 size={16} />,
-  label: 'Select / Move',
+  label: '选择 / 移动',
   shortcut: 'V',
 };
 
 const MAGNET_LABEL: Record<MagnetMode, string> = {
-  off: 'Magnet: Off',
-  weak: 'Magnet: Weak',
-  strong: 'Magnet: Strong',
+  off: '磁吸：关闭',
+  weak: '磁吸：弱',
+  strong: '磁吸：强',
 };
 
 export interface DrawingToolbarProps {
@@ -190,7 +190,7 @@ function GroupBtn({
         <>
           <button
             type="button"
-            aria-label="Close tool menu"
+            aria-label="关闭工具菜单"
             className="fixed inset-0 z-30 cursor-default"
             onClick={() => setOpen(false)}
           />
@@ -249,7 +249,7 @@ export function DrawingToolbar({
       className="flex max-w-[calc(100vw-16px)] flex-row flex-wrap items-center gap-0.5 rounded-md border border-bg-border bg-bg-panel/95 p-1 shadow-neo backdrop-blur-sm md:max-w-none md:flex-col"
       onPointerDown={(e) => e.stopPropagation()}
       role="toolbar"
-      aria-label="Drawing tools"
+      aria-label="绘图工具"
     >
       <IconBtn
         title={`${CURSOR_ITEM.label} (${CURSOR_ITEM.shortcut})`}
@@ -266,20 +266,20 @@ export function DrawingToolbar({
       <span className="mx-1 h-5 w-px bg-bg-border max-md:my-0.5 max-md:h-px max-md:w-5 md:my-1 md:h-px md:w-5" />
 
       <IconBtn
-        title={hasSelection ? 'Delete selected drawing (Del)' : 'Delete selected drawing'}
+        title={hasSelection ? '删除选中绘图（Del）' : '删除选中绘图'}
         danger
         disabled={!hasSelection}
         onClick={onDelete}
       >
         <Eraser size={16} />
       </IconBtn>
-      <IconBtn title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={onUndo}>
+      <IconBtn title="撤销（Ctrl+Z）" disabled={!canUndo} onClick={onUndo}>
         <Undo2 size={16} />
       </IconBtn>
-      <IconBtn title="Redo (Ctrl+Shift+Z)" disabled={!canRedo} onClick={onRedo}>
+      <IconBtn title="重做（Ctrl+Shift+Z）" disabled={!canRedo} onClick={onRedo}>
         <Redo2 size={16} />
       </IconBtn>
-      <IconBtn title="Clear all drawings" danger disabled={!hasDrawings} onClick={onClear}>
+      <IconBtn title="清除全部绘图" danger disabled={!hasDrawings} onClick={onClear}>
         <Trash2 size={16} />
       </IconBtn>
       <IconBtn title={`${MAGNET_LABEL[magnetMode]} — click to switch`} active={magnetMode !== 'off'} onClick={() => onMagnetChange(nextMagnet)}>

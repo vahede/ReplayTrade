@@ -41,19 +41,20 @@ export function nearestIndexByTime(candles: Candle[], time: number): number {
 export function formatCandleDate(time: number, timeframe: string): string {
   const d = new Date(time * 1000);
   if (timeframe === '1d') {
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return d.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric', year: 'numeric' });
   }
-  return d.toLocaleString('en-US', {
+  return d.toLocaleString('zh-CN', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    hour12: false,
   });
 }
 
 export function formatShortDate(time: number): string {
-  return new Date(time * 1000).toLocaleDateString('en-US', {
+  return new Date(time * 1000).toLocaleDateString('zh-CN', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

@@ -112,7 +112,7 @@ function tickMarkFormatter(time: Time, tickMarkType: TickMarkType): string {
     case TickMarkType.Year:
       return `'${String(d.getFullYear()).slice(2)}`;
     case TickMarkType.Month:
-      return d.toLocaleDateString('en-US', { month: 'short' });
+      return d.toLocaleDateString('zh-CN', { month: 'short' });
     case TickMarkType.DayOfMonth:
       return String(d.getDate());
     case TickMarkType.Time:
@@ -150,8 +150,8 @@ export function TradingChart({
   const chartRef = useRef<IChartApi | null>(null);
   const candleSeriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
   const volumeSeriesRef = useRef<ISeriesApi<'Histogram'> | null>(null);
-  const emaSeriesRef = useRef<ISeriesApi<'Line'> | null>(null);
-  const smaSeriesRef = useRef<ISeriesApi<'Line'> | null>(null);
+  const emaSeriesRef = useRef<ISeriesApi<'线型'> | null>(null);
+  const smaSeriesRef = useRef<ISeriesApi<'线型'> | null>(null);
   const currentPriceLineRef = useRef<IPriceLine | null>(null);
   const priceLineRefs = useRef<Map<string, IPriceLine[]>>(new Map());
   const markersRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
@@ -630,7 +630,7 @@ export function TradingChart({
         e.stopPropagation();
         return;
       }
-      if ((e.key === 'Delete' || e.key === 'Backspace') && engine.getSelectedId()) {
+      if ((e.key === '删除' || e.key === 'Backspace') && engine.getSelectedId()) {
         if (isTyping(e)) return;
         e.preventDefault();
         e.stopPropagation();
@@ -811,7 +811,7 @@ export function TradingChart({
         position: 'belowBar',
         color: COLORS.accent,
         shape: 'circle',
-        text: 'Replay starts here',
+        text: '回放起点',
         size: 1,
       });
     }
@@ -823,7 +823,7 @@ export function TradingChart({
         position: 'belowBar',
         color: COLORS.accent,
         shape: 'circle',
-        text: 'Replay Starts Here',
+        text: '回放起点',
         size: 1,
       });
     }
@@ -837,7 +837,7 @@ export function TradingChart({
           position: p.direction === 'long' ? 'belowBar' : 'aboveBar',
           color: p.direction === 'long' ? COLORS.up : COLORS.down,
           shape: p.direction === 'long' ? 'arrowUp' : 'arrowDown',
-          text: p.direction === 'long' ? 'L' : 'S',
+          text: p.direction === 'long' ? '多' : '空',
           size: 1,
         });
       }
@@ -888,7 +888,7 @@ export function TradingChart({
             lineWidth: 1,
             lineStyle: LineStyle.Solid,
             axisLabelVisible: true,
-            title: 'Entry',
+            title: '开仓价',
           }),
         );
         if (p.stopLoss) {
@@ -899,7 +899,7 @@ export function TradingChart({
               lineWidth: 1,
               lineStyle: LineStyle.Dashed,
               axisLabelVisible: true,
-              title: 'SL',
+              title: '止损',
             }),
           );
         }
@@ -911,7 +911,7 @@ export function TradingChart({
               lineWidth: 1,
               lineStyle: LineStyle.Dashed,
               axisLabelVisible: true,
-              title: 'TP',
+              title: '止盈',
             }),
           );
         }
@@ -946,10 +946,10 @@ export function TradingChart({
 
   return (
     <div className="relative h-full w-full min-h-0">
-      <div ref={containerRef} className="h-full w-full" aria-label="Price chart" />
+      <div ref={containerRef} className="h-full w-full" aria-label="价格图表" />
       <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center">
         <span className="select-none font-mono text-[56px] font-black uppercase leading-none tracking-widest text-white/[0.04]">
-          {candles.length === 0 ? 'No Data' : replayActive ? 'Replay' : symbol}
+          {candles.length === 0 ? '暂无数据' : replayActive ? '回放' : symbol}
         </span>
       </div>
       <div className="absolute bottom-2 left-1/2 z-20 flex max-w-[calc(100%-16px)] -translate-x-1/2 items-start gap-2 md:left-2 md:translate-x-0">
@@ -1004,7 +1004,7 @@ export function TradingChart({
       </div>
       {/* Back-to-latest: shown while scrolled away from the newest bar (TradingView parity). */}
       {awayFromEdge && visible.length > 0 && (
-        <Tooltip content="Back to latest bar">
+        <Tooltip content="返回最新K线">
           <button
             onClick={() => {
               const ts = chartRef.current?.timeScale();
@@ -1018,7 +1018,7 @@ export function TradingChart({
                 to: last + span / 2,
               });
             }}
-            aria-label="Scroll to the latest bar"
+            aria-label="跳转至最新K线"
             className="absolute bottom-10 right-2 z-20 flex h-7 w-7 items-center justify-center rounded-sm border border-bg-border bg-bg-panel/95 text-text-secondary shadow-neo-sm transition-colors hover:border-accent hover:text-text-primary"
           >
             <ArrowRightToLine size={14} />
@@ -1028,7 +1028,7 @@ export function TradingChart({
       {/* Price-scale reset: shown while the user has manually panned/zoomed the
           price axis, so replay autoscale can be re-engaged (TradingView parity). */}
       {priceScaleManual && visible.length > 0 && (
-        <Tooltip content="Reset price scale">
+        <Tooltip content="重置价格轴">
           <button
             onClick={() => {
               const cs = candleSeriesRef.current;
@@ -1039,7 +1039,7 @@ export function TradingChart({
               setPriceScaleManual(false);
               if (lr) fitPriceScaleToCandles(ps, visible.slice(Math.max(0, Math.floor(lr.from))));
             }}
-            aria-label="Reset price scale to auto-fit"
+            aria-label="重置价格轴并自动适配"
             className="absolute right-2 top-2 z-20 flex h-7 w-7 items-center justify-center rounded-sm border border-bg-border bg-bg-panel/95 text-text-secondary shadow-neo-sm transition-colors hover:border-accent hover:text-text-primary"
           >
             <ScanSearch size={14} />

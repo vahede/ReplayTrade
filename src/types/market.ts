@@ -30,13 +30,13 @@ export const SYMBOLS: MarketSymbol[] = [
     symbol: 'XAUUSD',
     binanceSymbol: 'PAXGUSDT',
     oandaInstrument: 'XAU_USD',
-    name: 'Gold Spot / U.S. Dollar',
+    name: '现货黄金 / 美元',
     basePrice: 4_000,
     decimals: 2,
   },
-  { symbol: 'XAU/USD', binanceSymbol: 'PAXGUSDT', name: 'Gold (PAXG)', basePrice: 4_000, decimals: 2 },
-  { symbol: 'BTC/USDT', binanceSymbol: 'BTCUSDT', name: 'Bitcoin', basePrice: 67_000, decimals: 1 },
-  { symbol: 'ETH/USDT', binanceSymbol: 'ETHUSDT', name: 'Ethereum', basePrice: 3_300, decimals: 2 },
+  { symbol: 'XAU/USD', binanceSymbol: 'PAXGUSDT', name: '黄金代币（PAXG）', basePrice: 4_000, decimals: 2 },
+  { symbol: 'BTC/USDT', binanceSymbol: 'BTCUSDT', name: '比特币', basePrice: 67_000, decimals: 1 },
+  { symbol: 'ETH/USDT', binanceSymbol: 'ETHUSDT', name: '以太坊', basePrice: 3_300, decimals: 2 },
   { symbol: 'SOL/USDT', binanceSymbol: 'SOLUSDT', name: 'Solana', basePrice: 168, decimals: 3 },
 ];
 
@@ -104,5 +104,5 @@ export const SIX_MONTHS_MS = 6 * 30 * 24 * 60 * 60 * 1000;
 
 /** Days spanned by the loaded history (for the UI status display). */
 export function timeframeLabel(tf: Timeframe): string {
-  return tf;
+  return ({ '1m': '1分钟', '5m': '5分钟', '15m': '15分钟', '30m': '30分钟', '1h': '1小时', '4h': '4小时', '1d': '日线' } as const)[tf];
 }

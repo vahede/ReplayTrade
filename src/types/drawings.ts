@@ -39,12 +39,12 @@ export interface VertDrawing extends BaseDrawing {
 export type Drawing = TwoPointDrawing | HorzDrawing | VertDrawing;
 
 export const DRAWING_TOOL_LABELS: Record<DrawingTool, string> = {
-  select: 'Select / move',
-  trendLine: 'Trend line',
-  horzLine: 'Horizontal line',
-  vertLine: 'Vertical line',
-  ray: 'Ray',
-  rectangle: 'Rectangle',
-  fibRetracement: 'Fibonacci retracement',
-  delete: 'Delete drawing',
+  select: '选择 / 移动',
+  trendLine: '趋势线',
+  horzLine: '水平线',
+  vertLine: '垂直线',
+  ray: '射线',
+  rectangle: '矩形',
+  fibRetracement: '斐波那契回撤',
+  delete: '删除绘图',
 };

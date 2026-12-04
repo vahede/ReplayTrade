@@ -91,35 +91,35 @@ export function validateOrder(
   availableBalance: number,
 ): { valid: boolean; errors: string[] } {
   const errors: string[] = [];
-  if (!(order.quantity > 0)) errors.push('Quantity must be greater than zero.');
-  if (!(order.entryPrice > 0)) errors.push('Entry price must be positive.');
+  if (!(order.quantity > 0)) errors.push('交易数量必须大于0。');
+  if (!(order.entryPrice > 0)) errors.push('开仓价必须大于0。');
 
   if (order.direction === 'long') {
     if (order.stopLoss !== null && order.stopLoss !== undefined && order.stopLoss >= order.entryPrice) {
-      errors.push('Stop-loss must be below the entry price for a long.');
+      errors.push('多头止损价必须低于开仓价。');
     }
     if (
       order.takeProfit !== null &&
       order.takeProfit !== undefined &&
       order.takeProfit <= order.entryPrice
     ) {
-      errors.push('Take-profit must be above the entry price for a long.');
+      errors.push('多头止盈价必须高于开仓价。');
     }
   } else {
     if (order.stopLoss !== null && order.stopLoss !== undefined && order.stopLoss <= order.entryPrice) {
-      errors.push('Stop-loss must be above the entry price for a short.');
+      errors.push('空头止损价必须高于开仓价。');
     }
     if (
       order.takeProfit !== null &&
       order.takeProfit !== undefined &&
       order.takeProfit >= order.entryPrice
     ) {
-      errors.push('Take-profit must be below the entry price for a short.');
+      errors.push('空头止盈价必须低于开仓价。');
     }
   }
 
   if (order.quantity > 0 && order.entryPrice > 0 && order.quantity * order.entryPrice > availableBalance) {
-    errors.push('Position value exceeds available balance.');
+    errors.push('持仓金额超过可用资金。');
   }
   return { valid: errors.length === 0, errors };
 }
