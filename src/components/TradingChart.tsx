@@ -158,6 +158,7 @@ export function TradingChart({
   const lastCountRef = useRef<number>(0);
   const lastDataKeyRef = useRef<string>('');
   const lastWindowStartRef = useRef<number | null>(null);
+  const lastReplayStartRef = useRef<number | null>(null);
   const visibleLenRef = useRef(0);
   const atRightEdgeRef = useRef(true);
   // TradingView-style price-scale ownership: once the user drags/zooms the
@@ -455,15 +456,18 @@ export function TradingChart({
     lastDataKeyRef.current = dataKey;
     const c = candleSeriesRef.current;
     const v = volumeSeriesRef.current;
-    const isAppend = prevCount > 0 && visible.length === prevCount + 1;
     // A "window jump": the visible slice's left edge moved (replay start, reset,
     // or a new start point). This must recenter + refit the price scale,
     // otherwise the price scale stays fitted to the old (full) window and the
     // graph appears squished off to the side.
     const windowStart = replayActive ? visibleStartIndex : 0;
+    const activeStart = replayActive ? replayStartIndex : null;
     const windowJumped =
-      lastWindowStartRef.current !== null && windowStart !== lastWindowStartRef.current;
+      (lastWindowStartRef.current !== null && windowStart !== lastWindowStartRef.current) ||
+      lastReplayStartRef.current !== activeStart;
     lastWindowStartRef.current = windowStart;
+    lastReplayStartRef.current = activeStart;
+    const isAppend = !dataChanged && !windowJumped && prevCount > 0 && visible.length === prevCount + 1;
 
     if (isAppend && visible.length > 0) {
       const last = visible[visible.length - 1];
@@ -588,7 +592,7 @@ export function TradingChart({
         emaSeries.setData([]);
       }
     }
-  }, [visible, showIndicators]);
+  }, [visible, showIndicators, replayActive, replayStartIndex]);
 
   // Drawing context: per-symbol storage + reveal-window for coordinate math.
   useEffect(() => {

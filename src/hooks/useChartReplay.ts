@@ -3,6 +3,7 @@ import type { Candle } from '../types/market';
 import type { ReplayControls, ReplayState } from '../types/replay';
 import {
   advanceReplay,
+  computeVisibleStartIndex,
   createReplayState,
   exitReplay,
   jumpToLiveReplay,
@@ -50,10 +51,11 @@ export function useChartReplay() {
     setState((s) => {
       const candles = s.candles;
       if (index < 0 || index >= candles.length) return s;
-      const visibleStartIndex = Math.max(0, index - 200);
+      const visibleStartIndex = computeVisibleStartIndex(index);
       return {
         ...s,
         mode: 'ready',
+        isPlaying: false,
         replayStartIndex: index,
         currentReplayIndex: index,
         maxRevealedIndex: index,

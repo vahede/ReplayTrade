@@ -14,6 +14,7 @@ import {
   PanelRightOpen,
   Play,
   Radio,
+  Shuffle,
   X,
 } from 'lucide-react';
 import { Header } from './components/Header';
@@ -36,7 +37,7 @@ import { SYMBOLS, TIME_FRAMES, availableSources, marketSourceFor, persistSourceC
 import type { OrderDraft } from './types/trading';
 import type { ReplayState } from './types/replay';
 import { combinePerformance, formatCurrency, formatPrice } from './utils/tradingCalculations';
-import { REPLAY_SPEEDS } from './utils/replayEngine';
+import { pickRandomReplayStart, REPLAY_SPEEDS } from './utils/replayEngine';
 import type { DataRange } from './hooks/useMarketData';
 import type { LoadProgress } from './services/marketDataService';
 import { formatShortDate } from './utils/candleUtils';
@@ -254,6 +255,17 @@ export default function App() {
     setSelectedIndex(null);
     replay.enterReplayMode();
   }, [replay]);
+
+  const handleRandomReplay = useCallback(() => {
+    if (market.loading || market.error || replay.state.candles !== market.candles) return;
+    const index = pickRandomReplayStart(replay.state.candles.length, replay.state.replayStartIndex);
+    if (index === null) return;
+    beginReplayRun(index);
+    replay.setAutoFollow(true);
+  }, [
+    market.loading, market.error, market.candles,
+    replay.state.candles, replay.state.replayStartIndex, replay.setAutoFollow, beginReplayRun,
+  ]);
 
   const handleSourceChange = useCallback(
     (source: DataSourceOption) => {
@@ -510,6 +522,9 @@ export default function App() {
     !market.loading &&
     market.candles.length > 100 &&
     !replayActive;
+  const canRandomReplay =
+    !market.loading && !market.error &&
+    market.candles.length >= 2 && replay.state.candles === market.candles;
 
   const availableSourcesForSymbol = availableSources(symbol);
 
@@ -545,6 +560,8 @@ export default function App() {
           timeframe={timeframe}
           decimals={decimals}
           onCancel={replay.cancelSelecting}
+          onRandomReplay={handleRandomReplay}
+          canRandomReplay={canRandomReplay}
           onConfirm={() => {
             if (selectedIndex !== null) beginReplayRun(selectedIndex);
           }}
@@ -598,6 +615,8 @@ export default function App() {
         replayActive={replayActive}
         canStartReplay={canStartReplay}
         onStartReplay={handleStartReplay}
+        onRandomReplay={handleRandomReplay}
+        canRandomReplay={canRandomReplay && !replayActive}
         onExitReplay={() => {
           replay.exitReplay();
           setSelectedIndex(null);
@@ -658,6 +677,8 @@ export default function App() {
                 canStartReplay={canStartReplay}
                 replayActive={replayActive}
                 onStartReplay={handleStartReplay}
+                onRandomReplay={handleRandomReplay}
+                canRandomReplay={canRandomReplay && !replayActive}
                 onRetry={() => void market.load(symbol, timeframe)}
                 onUseDemo={() => market.useDemoData(symbol, timeframe)}
                 sourceOption={selectedSource}
@@ -700,6 +721,8 @@ export default function App() {
                 candleCount={market.candles.length}
                 canStartReplay={canStartReplay}
                 onStartReplay={handleStartReplay}
+                onRandomReplay={handleRandomReplay}
+                canRandomReplay={canRandomReplay && !replayActive}
                 onRetry={() => void market.load(symbol, timeframe)}
                 onUseDemo={() => market.useDemoData(symbol, timeframe)}
               />
@@ -916,6 +939,8 @@ export default function App() {
           finalBalance={paper.state.balance}
           totalPnl={paper.totalPnl}
           trades={paper.state.history.length}
+          onRandomReplay={handleRandomReplay}
+          canRandomReplay={canRandomReplay}
           onReplayAgain={() => {
             if (replay.state.replayStartIndex !== null) {
               beginReplayRun(replay.state.replayStartIndex);
@@ -1021,6 +1046,8 @@ function MobileStatusStrip({
   candleCount,
   canStartReplay,
   onStartReplay,
+  onRandomReplay,
+  canRandomReplay,
   onRetry,
   onUseDemo,
 }: {
@@ -1032,6 +1059,8 @@ function MobileStatusStrip({
   candleCount: number;
   canStartReplay: boolean;
   onStartReplay: () => void;
+  onRandomReplay: () => void;
+  canRandomReplay: boolean;
   onRetry: () => void;
   onUseDemo: () => void;
 }) {
@@ -1119,6 +1148,14 @@ function MobileStatusStrip({
         className="ml-auto flex shrink-0 items-center gap-1.5 rounded-sm border border-accent bg-accent px-3 py-2 text-[12px] font-bold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
       >
         <Play size={14} /> Start Replay
+      </button>
+      <button
+        onClick={onRandomReplay}
+        disabled={!canRandomReplay}
+        title="Start at a random historical candle"
+        className="flex items-center justify-center gap-1.5 rounded-sm border border-accent/60 bg-accent-dim px-3 py-2 text-[12px] font-bold text-accent transition-colors hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-40 shrink-0"
+      >
+        <Shuffle size={14} /> Random Replay
       </button>
     </div>
   );
