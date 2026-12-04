@@ -37,7 +37,7 @@ const STEPS: Step[] = [
     body: '逐根K线回放的模拟交易终端。直接在浏览器中复盘历史行情、验证交易决策并记录完整交易过程。',
     kbd: ['Alt+H', '快捷键'],
     stats: [
-      { label: '交易市场', value: '5' },
+      { label: '交易市场', value: '14' },
       { label: 'K线周期', value: '7' },
       { label: '模拟账户资金', value: '$10,000' },
     ],

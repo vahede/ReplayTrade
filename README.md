@@ -93,3 +93,10 @@ docs/               engineering prompts used to build/audit the app
 Simulated trading environment for educational use. Market data may be delayed or unavailable, and
 the paper-trading engine does **not** guarantee realistic slippage or execution. Not financial
 advice.
+
+
+## 美股与本地行情缓存
+
+- 美股：QQQ、VOO、AAPL、MSFT、NVDA、GOOGL、AMZN、META、TSLA，使用 Alpaca SIP 历史行情（至少延迟15分钟），支持原有七种周期。价格为原始未复权行情，包含数据源提供的盘前盘后时段；可能出现拆股价格跳变。请在回放设置输入个人 Alpaca 模拟账户 API Key ID 和 Secret Key。凭据仅在页面内存保存，经同源 `/api/stock-bars` 代理转发至 Alpaca，不写入缓存、代码或环境变量。无需配置共享服务端密钥。免费订阅权限及地区可用性以 Alpaca 为准。个人研究用途，不应将行情作为公开数据服务转售。
+- 在 Vercel 使用 Node Function 代理 Alpaca，仅允许上述九个标的和固定周期、180天左右日期范围，不提供交易接口。普通 `npm run dev` 仍支持币安、OANDA 和模拟行情；美股真实行情本地开发需使用 `vercel dev` 或同源代理。
+- 缓存：IndexedDB，Float64 二进制编码（48 bytes/根）+ 浏览器原生 gzip（可用时），总缓存数据载荷上限 32 MiB，且不超过浏览器配额的 1%。按最近使用时间淘汰，14天未使用时过期，7天重新获取完整历史以校正数据；常规加载仅增量更新。未配置美股密钥时可复用14天以内的缓存，设置中显示离线状态。缓存失败不阻止网络行情加载，支持在回放设置清除缓存。浏览器实际磁盘用量可能包括数据库开销。

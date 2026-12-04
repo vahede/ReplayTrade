@@ -879,6 +879,7 @@ export default function App() {
               onOandaTokenChange={handleOandaTokenChange}
               onOandaEnvChange={handleOandaEnvChange}
               onReloadMarket={() => void market.load(symbol, timeframe)}
+              cacheStatus={market.cacheStatus}
             />
           )}
         </div>
@@ -1216,6 +1217,7 @@ function SessionDetails({
   onOandaTokenChange,
   onOandaEnvChange,
   onReloadMarket,
+  cacheStatus,
 }: {
   symbol: string;
   timeframe: Timeframe;
@@ -1234,6 +1236,7 @@ function SessionDetails({
   onOandaTokenChange: (v: string) => void;
   onOandaEnvChange: (v: 'practice' | 'live') => void;
   onReloadMarket: () => void;
+  cacheStatus: 'network' | 'fresh' | 'offline' | null;
 }) {
   const [stockKey, setStockKey] = useState('');
   const [stockSecret, setStockSecret] = useState('');
@@ -1249,6 +1252,7 @@ function SessionDetails({
     ['K线周期', timeframeLabel(timeframe)],
     ['数据来源', source === 'binance' ? '币安（真实行情）' : source === 'oanda' ? 'OANDA（真实行情）' : source === 'alpaca' ? 'Alpaca（SIP 延迟历史行情）' : source === 'demo' ? '模拟数据（本地）' : '—'],
     ['已加载K线数', candleCount.toLocaleString()],
+    ['行情缓存', cacheStatus === 'offline' ? '离线缓存（未更新）' : cacheStatus === 'fresh' ? '本地缓存命中' : cacheStatus === 'network' ? '网络加载 / 更新' : '—'],
     [
       '数据覆盖区间',
       range
@@ -1345,7 +1349,7 @@ function SessionDetails({
         </div>
         <div className="rounded-sm border border-bg-border bg-bg-elevated p-2.5">
           <div className="mb-2 text-[11px] font-semibold">美股行情 · Alpaca</div>
-          <p className="mb-2 text-[10px] text-text-muted">QQQ、VOO、MAG7。请使用个人模拟账户 API 密钥，密钥仅在当前页面内存使用，经同源行情代理发送至 Alpaca。刷新页面后需重新填写；历史缓存不含密钥。<a href="https://alpaca.markets/" target="_blank" rel="noreferrer" className="text-accent">申请账户</a></p>
+          <p className="mb-2 text-[10px] text-text-muted">QQQ、VOO、MAG7。请使用个人模拟账户 API 密钥，密钥仅在当前页面内存使用，经同源行情代理发送至 Alpaca。刷新页面后需重新填写；已有历史缓存可离线回放。历史缓存不含密钥。<a href="https://alpaca.markets/" target="_blank" rel="noreferrer" className="text-accent">申请账户</a></p>
           <input type="password" autoComplete="off" aria-label="Alpaca API Key ID" placeholder="API Key ID" value={stockKey} onChange={(e) => setStockKey(e.target.value)} className="mb-1 h-8 w-full rounded border border-bg-border bg-bg-panel px-2 text-[11px]" />
           <input type="password" autoComplete="off" aria-label="Alpaca Secret Key" placeholder="Secret Key" value={stockSecret} onChange={(e) => setStockSecret(e.target.value)} className="mb-1 h-8 w-full rounded border border-bg-border bg-bg-panel px-2 text-[11px]" />
           <div className="flex gap-2">

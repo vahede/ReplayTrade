@@ -49,12 +49,14 @@ export async function saveCachedCandles(key: string, candles: Candle[], from: nu
       const gz = await new Response(new Blob([buffer]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
       if (gz.byteLength < buffer.byteLength) { buffer = gz; compressed = true; }
     }
-    const estimate = await navigator.storage?.estimate().catch(() => undefined);
+    const estimate = await navigator.storage?.estimate?.().catch(() => undefined);
     const limit = Math.min(CACHE_LIMIT_BYTES, estimate?.quota ? Math.floor(estimate.quota * 0.01) : CACHE_LIMIT_BYTES);
     if (buffer.byteLength > limit) return;
     db = await open(); const tx = db.transaction([META, DATA], 'readwrite'); const complete = done(tx);
     const metas = tx.objectStore(META), data = tx.objectStore(DATA);
     const records = await request(metas.getAll()) as Meta[];
+    const newer = records.find((m) => m.key === key && m.to > to);
+    if (newer) { await complete; return; }
     const now = Date.now(); let size = buffer.byteLength;
     const live = records.filter((m) => m.key !== key && now - m.used <= TTL).sort((a,b) => b.used - a.used);
     for (const m of records) if (m.key === key || now - m.used > TTL) { metas.delete(m.key); data.delete(m.key); }
