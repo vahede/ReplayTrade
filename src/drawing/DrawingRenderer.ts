@@ -45,13 +45,13 @@ export function fmtClock(ts: number): string {
 
 export function fmtDuration(seconds: number): string {
   const s = Math.round(Math.abs(seconds));
-  if (s < 60) return `${s}s`;
+  if (s < 60) return `${s}秒`;
   const m = Math.floor(s / 60);
-  if (m < 60) return `${m}m ${s % 60}s`;
+  if (m < 60) return `${m}分${s % 60}秒`;
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ${m % 60}m`;
+  if (h < 24) return `${h}小时${m % 60}分`;
   const days = Math.floor(h / 24);
-  return `${days}d ${h % 24}h`;
+  return `${days}天${h % 24}小时`;
 }
 
 function setStroke(ctx: CanvasRenderingContext2D, style: DrawingStyle, width = style.strokeWidth, alpha = 1): void {
@@ -433,7 +433,7 @@ export class DrawingRenderer {
       const p1 = d.points[1];
       if (p0 && p1) {
         const radPrice = Math.abs(p1.price - p0.price);
-        chip(env.ctx, env.w, sc.x, sc.y - rad - 18, `r ${fmtPrice(radPrice, env.decimals)}`, hexToRgba(d.style.strokeColor, 0.9), 'center');
+        chip(env.ctx, env.w, sc.x, sc.y - rad - 18, `半径 ${fmtPrice(radPrice, env.decimals)}`, hexToRgba(d.style.strokeColor, 0.9), 'center');
       }
     }
   }

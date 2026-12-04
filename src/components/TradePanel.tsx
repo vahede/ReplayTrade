@@ -383,7 +383,7 @@ function ConfirmModal({
       <div className="w-full max-w-sm rounded-md border border-bg-border bg-bg-panel shadow-neo animate-fade-in">
         <div className="flex items-center justify-between border-b border-bg-border px-4 py-3">
           <h2 id="confirm-order-title" className="text-[13px] font-bold text-text-primary">
-            确认 {draft.direction === 'long' ? 'Buy' : 'Sell'} Order
+            确认{draft.direction === 'long' ? '买入' : '卖出'}订单
           </h2>
           <button onClick={onCancel} aria-label="关闭" className="text-text-muted hover:text-text-primary">
             <X size={16} />

@@ -54,7 +54,7 @@ export function StatisticsPanel({
         {stat('总交易笔数', String(perf.totalTrades))}
         {stat('胜率', formatPct(perf.winRate))}
         {stat('净盈亏', formatCurrency(netPnl), netPnl >= 0 ? 'up' : 'down')}
-        {stat('Return', formatPct(returnPct), returnPct >= 0 ? 'up' : 'down')}
+        {stat('收益率', formatPct(returnPct), returnPct >= 0 ? 'up' : 'down')}
       </div>
 
       {/* Equity curve */}

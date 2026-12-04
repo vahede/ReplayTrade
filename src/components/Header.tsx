@@ -1,6 +1,6 @@
 import { Camera, CandlestickChart, CircleHelp, Expand, Maximize2, Minimize2, PanelsTopLeft, Play, Shuffle, X } from 'lucide-react';
 import type { DataSource, DataSourceOption, Timeframe } from '../types/market';
-import { SYMBOLS, TIME_FRAMES } from '../types/market';
+import { SYMBOLS, TIME_FRAMES, timeframeLabel } from '../types/market';
 import { formatCurrency, formatPct } from '../utils/tradingCalculations';
 import { Tooltip } from './ui';
 
@@ -120,7 +120,7 @@ export function Header({
           >
             {TIME_FRAMES.map((t) => (
               <option key={t} value={t}>
-                {({ '1m': '1分钟', '5m': '5分钟', '15m': '15分钟', '30m': '30分钟', '1h': '1小时', '4h': '4小时', '1d': '日线' } as const)[t]}
+                {timeframeLabel(t)}
               </option>
             ))}
           </select>

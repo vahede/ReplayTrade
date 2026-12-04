@@ -33,7 +33,7 @@ import { useChartReplay } from './hooks/useChartReplay';
 import { useMarketData } from './hooks/useMarketData';
 import { BALANCE_PRESETS, DEFAULT_BALANCE, usePaperTrading } from './hooks/usePaperTrading';
 import type { DataSource, DataSourceOption, Timeframe } from './types/market';
-import { SYMBOLS, TIME_FRAMES, availableSources, marketSourceFor, persistSourceChoice } from './types/market';
+import { SYMBOLS, TIME_FRAMES, timeframeLabel, availableSources, marketSourceFor, persistSourceChoice } from './types/market';
 import type { OrderDraft } from './types/trading';
 import type { ReplayState } from './types/replay';
 import { combinePerformance, formatCurrency, formatPrice } from './utils/tradingCalculations';
@@ -1230,7 +1230,7 @@ function SessionDetails({
 
   const rows: [string, string][] = [
     ['交易品种', symbol],
-    ['K线周期', ({ '1m': '1分钟', '5m': '5分钟', '15m': '15分钟', '30m': '30分钟', '1h': '1小时', '4h': '4小时', '1d': '日线' } as const)[timeframe]],
+    ['K线周期', timeframeLabel(timeframe)],
     ['数据来源', source === 'binance' ? '币安（真实行情）' : source === 'oanda' ? 'OANDA（真实行情）' : source === 'demo' ? '模拟数据（本地）' : '—'],
     ['已加载K线数', candleCount.toLocaleString()],
     [

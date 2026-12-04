@@ -39,7 +39,7 @@ const STEPS: Step[] = [
     stats: [
       { label: '交易市场', value: '5' },
       { label: 'K线周期', value: '7' },
-      { label: '模拟账户资金', value: '$10k' },
+      { label: '模拟账户资金', value: '$10,000' },
     ],
   },
   {

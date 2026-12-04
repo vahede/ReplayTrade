@@ -41,9 +41,9 @@ export function formatVolume(value: number): string {
 export function formatTime(ts: number, timeframe: string): string {
   const d = new Date(ts * 1000);
   if (timeframe === '1d') {
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return d.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric', year: 'numeric' });
   }
-  return d.toLocaleString('en-US', {
+  return d.toLocaleString('zh-CN', {
     month: 'short',
     day: 'numeric',
     hour: '2-digit',
@@ -52,7 +52,7 @@ export function formatTime(ts: number, timeframe: string): string {
 }
 
 export function formatDateTime(ts: number): string {
-  return new Date(ts * 1000).toLocaleString('en-US', {
+  return new Date(ts * 1000).toLocaleString('zh-CN', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

@@ -1,8 +1,9 @@
-const PRESET_LABELS = { default: '默认', support: '支撑', resistance: '阻力', trend: '趋势', risk: '风险', reward: '收益', annotation: '标注' } as const;
 import { BringToFront, Copy, Eye, EyeOff, Layers, Lock, LockOpen, SendToBack, Trash2, X } from 'lucide-react';
 import { PALETTE, STYLE_PRESETS, TOOL_LABELS } from '../../drawing';
 import type { Drawing, DrawingStyle, PresetId } from '../../drawing';
 import { formatPrice } from '../../utils/tradingCalculations';
+
+const PRESET_LABELS = { default: '默认', support: '支撑', resistance: '阻力', trend: '趋势', risk: '风险', reward: '收益', annotation: '标注' } as const;
 
 const FILLABLE_TYPES = new Set(['rectangle', 'circle', 'ellipse', 'triangle', 'polygon', 'longPosition', 'shortPosition', 'riskReward']);
 
@@ -88,7 +89,7 @@ export function DrawingSettingsPanel({
       className="flex w-56 flex-col gap-2.5 rounded-md border border-bg-border bg-bg-panel/95 p-3 shadow-neo backdrop-blur-sm"
       onPointerDown={(e) => e.stopPropagation()}
       role="dialog"
-      aria-label={`${TOOL_LABELS[drawing.type]} settings`}
+      aria-label={`${TOOL_LABELS[drawing.type]}设置`}
     >
       <div className="flex items-center justify-between">
         <span className="text-[11px] font-bold uppercase tracking-wider text-text-primary">
@@ -103,7 +104,7 @@ export function DrawingSettingsPanel({
       <div className="flex flex-wrap gap-1">
         {(Object.keys(STYLE_PRESETS) as PresetId[]).map((p) => (
           <button
-            key={PRESET_LABELS[p]}
+            key={p}
             type="button"
             onClick={() => onApplyPreset(p)}
             title={`预设：${PRESET_LABELS[p]}`}
@@ -221,7 +222,7 @@ export function DrawingSettingsPanel({
           </div>
           <div className="mt-0.5 flex justify-between">
             <span className="text-text-muted">时间</span>
-            <span className="text-text-primary">{new Date(anchor.time * 1000).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+            <span className="text-text-primary">{new Date(anchor.time * 1000).toLocaleString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })}</span>
           </div>
         </div>
       )}
@@ -232,10 +233,10 @@ export function DrawingSettingsPanel({
           <Copy size={12} /> 复制
         </ActionBtn>
         <ActionBtn title={drawing.locked ? '解锁绘图' : '锁定绘图'} onClick={onLock}>
-          {drawing.locked ? <LockOpen size={12} /> : <Lock size={12} />} {drawing.locked ? 'Unlock' : 'Lock'}
+          {drawing.locked ? <LockOpen size={12} /> : <Lock size={12} />} {drawing.locked ? '解锁' : '锁定'}
         </ActionBtn>
         <ActionBtn title={drawing.visible ? '隐藏绘图' : '显示绘图'} onClick={onHide}>
-          {drawing.visible ? <EyeOff size={12} /> : <Eye size={12} />} {drawing.visible ? 'Hide' : 'Show'}
+          {drawing.visible ? <EyeOff size={12} /> : <Eye size={12} />} {drawing.visible ? '隐藏' : '显示'}
         </ActionBtn>
         <ActionBtn title="置于顶层" onClick={() => onLayer('front')}>
           <BringToFront size={12} /> 置顶

@@ -352,7 +352,7 @@ export class DrawingEngine implements ISeriesPrimitive<Time> {
     const before = this.drawings;
     const after: Drawing[] = [];
     this.history.push({
-      label: 'Clear all drawings',
+      label: '清除全部绘图',
       undo: () => {
         this.drawings = before.map(cloneDrawing);
         this.requestRender();
@@ -416,7 +416,7 @@ export class DrawingEngine implements ISeriesPrimitive<Time> {
     });
     const after = this.drawings.map((g) => g.layerIndex);
     this.history.push({
-      label: 'Reorder drawing',
+      label: '调整绘图层级',
       undo: () => {
         this.drawings.forEach((drawing, i) => {
           const l = before[i];
@@ -467,7 +467,7 @@ export class DrawingEngine implements ISeriesPrimitive<Time> {
     const idx = this.drawings.length;
     this.drawings.push(copy);
     this.history.push({
-      label: 'Duplicate drawing',
+      label: '复制绘图',
       undo: () => {
         this.drawings.splice(this.drawings.indexOf(copy), 1);
         this.requestRender();
@@ -489,7 +489,7 @@ export class DrawingEngine implements ISeriesPrimitive<Time> {
     d.locked = !d.locked;
     d.updatedAt = Date.now();
     this.history.push({
-      label: d.locked ? 'Lock drawing' : 'Unlock drawing',
+      label: d.locked ? '锁定绘图' : '解锁绘图',
       undo: () => {
         d.locked = before;
         this.requestRender();
@@ -510,7 +510,7 @@ export class DrawingEngine implements ISeriesPrimitive<Time> {
     d.visible = !d.visible;
     d.updatedAt = Date.now();
     this.history.push({
-      label: d.visible ? 'Show drawing' : 'Hide drawing',
+      label: d.visible ? '显示绘图' : '隐藏绘图',
       undo: () => {
         d.visible = before;
         this.requestRender();
@@ -532,7 +532,7 @@ export class DrawingEngine implements ISeriesPrimitive<Time> {
     d.updatedAt = Date.now();
     this.currentStyle = { ...this.currentStyle, ...partial };
     this.history.push({
-      label: 'Change style',
+      label: '修改样式',
       undo: () => {
         d.style = before;
         this.requestRender();
@@ -560,7 +560,7 @@ export class DrawingEngine implements ISeriesPrimitive<Time> {
     d.updatedAt = Date.now();
     this.currentStyle = { ...this.currentStyle, ...presetStyle };
     this.history.push({
-      label: 'Apply style preset',
+      label: '应用样式预设',
       undo: () => {
         d.style = before;
         this.requestRender();
@@ -581,7 +581,7 @@ export class DrawingEngine implements ISeriesPrimitive<Time> {
     d.text = text;
     d.updatedAt = Date.now();
     this.history.push({
-      label: 'Edit text',
+      label: '编辑文字',
       undo: () => {
         d.text = before;
         this.requestRender();
@@ -625,7 +625,7 @@ export class DrawingEngine implements ISeriesPrimitive<Time> {
     const d = this.drawings.find((g) => g.id === id);
     if (!d) return;
     this.history.push({
-      label: 'Move drawing',
+      label: '移动绘图',
       undo: () => {
         d.points = clonePoints(before);
         this.requestRender();
@@ -990,7 +990,7 @@ export class DrawingEngine implements ISeriesPrimitive<Time> {
     const idx = this.drawings.length;
     this.drawings.push(drawing);
     this.history.push({
-      label: `Create ${TOOL_LABELS[type]}`,
+      label: `创建${TOOL_LABELS[type]}`,
       undo: () => {
         this.drawings.splice(this.drawings.indexOf(drawing), 1);
         this.requestRender();
@@ -1024,7 +1024,7 @@ export class DrawingEngine implements ISeriesPrimitive<Time> {
     if (this.selectedId === id) this.selectedId = null;
     if (this.hoveredId === id) this.hoveredId = null;
     this.history.push({
-      label: 'Delete drawing',
+      label: '删除绘图',
       undo: () => {
         this.drawings.splice(idx, 0, d);
         this.requestRender();

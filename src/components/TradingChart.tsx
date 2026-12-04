@@ -26,7 +26,7 @@ import type {
 } from 'lightweight-charts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Candle, Timeframe } from '../types/market';
-import { TIME_FRAME_MS } from '../types/market';
+import { TIME_FRAME_MS, timeframeLabel } from '../types/market';
 import type { ClosedTrade, Position } from '../types/trading';
 import type { MagnetMode, ToolId as DrawingTool } from '../drawing';
 import { DrawingEngine, makeStorageKey } from '../drawing';
@@ -110,7 +110,7 @@ function tickMarkFormatter(time: Time, tickMarkType: TickMarkType): string {
   const ss = String(d.getSeconds()).padStart(2, '0');
   switch (tickMarkType) {
     case TickMarkType.Year:
-      return `'${String(d.getFullYear()).slice(2)}`;
+      return `${d.getFullYear()}年`;
     case TickMarkType.Month:
       return d.toLocaleDateString('zh-CN', { month: 'short' });
     case TickMarkType.DayOfMonth:
@@ -268,6 +268,7 @@ export function TradingChart({
         },
       },
       localization: {
+        locale: 'zh-CN',
         priceFormatter: (p: number) => formatPrice(p, decimals),
       },
     });
@@ -630,7 +631,7 @@ export function TradingChart({
         e.stopPropagation();
         return;
       }
-      if ((e.key === '删除' || e.key === 'Backspace') && engine.getSelectedId()) {
+      if ((e.key === 'Delete' || e.key === 'Backspace') && engine.getSelectedId()) {
         if (isTyping(e)) return;
         e.preventDefault();
         e.stopPropagation();
@@ -1055,7 +1056,7 @@ export function TradingChart({
         <div className="flex items-center gap-2">
           <span className="font-semibold text-text-primary">{symbol}</span>
           <span className="rounded-sm bg-bg-elevated px-1.5 py-px text-[10px] text-text-secondary">
-            {timeframe}
+            {timeframeLabel(timeframe)}
           </span>
         </div>
         {hovered && (
