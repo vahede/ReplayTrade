@@ -3,6 +3,26 @@ import type { ReplayMode, ReplayState } from '../types/replay';
 
 export const VISIBLE_HISTORY_COUNT = 200;
 
+/** Choose a historical candle with warm-up and future bars for practice. */
+export function pickRandomReplayStart(
+  candleCount: number,
+  previousStart: number | null = null,
+  random: () => number = Math.random,
+): number | null {
+  if (candleCount < 2) return null;
+  const history = Math.min(VISIBLE_HISTORY_COUNT, Math.floor((candleCount - 2) / 3));
+  const future = Math.min(100, Math.max(1, Math.floor((candleCount - 1) / 3)));
+  const first = history;
+  const last = candleCount - 1 - future;
+  const count = last - first + 1;
+  const excludePrevious =
+    count > 1 && previousStart !== null && previousStart >= first && previousStart <= last;
+  const choices = count - (excludePrevious ? 1 : 0);
+  const offset = Math.min(choices - 1, Math.max(0, Math.floor(random() * choices)));
+  const index = first + offset;
+  return excludePrevious && previousStart !== null && index >= previousStart ? index + 1 : index;
+}
+
 export const REPLAY_SPEEDS = [0.25, 0.5, 1, 2, 5, 10] as const;
 
 export const REPLAY_INTERVALS_MS: Record<number, number> = {

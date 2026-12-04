@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { Shuffle, X } from 'lucide-react';
 import type { TradeStats } from '../utils/tradingCalculations';
 import { formatCurrency, formatPct } from '../utils/tradingCalculations';
 
@@ -9,6 +9,8 @@ interface ReplayCompleteModalProps {
   totalPnl: number;
   trades: number;
   onReplayAgain: () => void;
+  onRandomReplay: () => void;
+  canRandomReplay: boolean;
   onChooseAnotherStart: () => void;
   onCreateNewSession: () => void;
   onClose: () => void;
@@ -21,6 +23,8 @@ export function ReplayCompleteModal({
   totalPnl,
   trades,
   onReplayAgain,
+  onRandomReplay,
+  canRandomReplay,
   onChooseAnotherStart,
   onCreateNewSession,
   onClose,
@@ -88,6 +92,14 @@ export function ReplayCompleteModal({
             className="rounded-sm bg-accent px-3 py-2 text-[12px] font-bold text-white transition-colors hover:bg-accent-hover"
           >
             Replay Again
+          </button>
+          <button
+            onClick={onRandomReplay}
+            disabled={!canRandomReplay}
+            title="Start at a random historical candle"
+            className="flex items-center justify-center gap-1.5 rounded-sm border border-accent/60 bg-accent-dim px-3 py-2 text-[12px] font-bold text-accent transition-colors hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-40 "
+          >
+            <Shuffle size={14} /> Random Replay
           </button>
           <div className="flex gap-2">
             <button

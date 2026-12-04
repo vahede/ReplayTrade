@@ -1,4 +1,4 @@
-import { AlertTriangle, Database, Play, Radio } from 'lucide-react';
+import { AlertTriangle, Database, Play, Radio, Shuffle } from 'lucide-react';
 import type { DataSource, DataSourceOption, Timeframe } from '../types/market';
 import { SYMBOLS, TIME_FRAMES } from '../types/market';
 import type { LoadProgress } from '../services/marketDataService';
@@ -21,6 +21,8 @@ interface MarketSelectorProps {
   canStartReplay: boolean;
   replayActive: boolean;
   onStartReplay: () => void;
+  onRandomReplay: () => void;
+  canRandomReplay: boolean;
   onRetry: () => void;
   onUseDemo: () => void;
   sourceOption: DataSourceOption;
@@ -42,6 +44,8 @@ export function MarketSelector({
   canStartReplay,
   replayActive,
   onStartReplay,
+  onRandomReplay,
+  canRandomReplay,
   onRetry,
   onUseDemo,
   sourceOption,
@@ -237,6 +241,16 @@ export function MarketSelector({
           className="flex items-center justify-center gap-1.5 rounded-sm border border-accent bg-accent px-3 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Play size={15} /> Start Replay
+        </button>
+      )}
+      {!error && !loading && !replayActive && (
+        <button
+          onClick={onRandomReplay}
+          disabled={!canRandomReplay}
+          title="Start at a random historical candle"
+          className="flex items-center justify-center gap-1.5 rounded-sm border border-accent/60 bg-accent-dim px-3 py-2 text-[12px] font-bold text-accent transition-colors hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-40 "
+        >
+          <Shuffle size={15} /> Random Replay
         </button>
       )}
     </div>

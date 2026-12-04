@@ -1,4 +1,4 @@
-import { Camera, CandlestickChart, CircleHelp, Expand, Maximize2, Minimize2, PanelsTopLeft, Play, X } from 'lucide-react';
+import { Camera, CandlestickChart, CircleHelp, Expand, Maximize2, Minimize2, PanelsTopLeft, Play, Shuffle, X } from 'lucide-react';
 import type { DataSource, DataSourceOption, Timeframe } from '../types/market';
 import { SYMBOLS, TIME_FRAMES } from '../types/market';
 import { formatCurrency, formatPct } from '../utils/tradingCalculations';
@@ -17,6 +17,8 @@ interface HeaderProps {
   source: DataSource | null;
   replayActive: boolean;
   onStartReplay: () => void;
+  onRandomReplay: () => void;
+  canRandomReplay: boolean;
   onExitReplay: () => void;
   canStartReplay: boolean;
   sourceOption: DataSourceOption;
@@ -43,6 +45,8 @@ export function Header({
   source,
   replayActive,
   onStartReplay,
+  onRandomReplay,
+  canRandomReplay,
   onExitReplay,
   canStartReplay,
   sourceOption,
@@ -155,6 +159,17 @@ export function Header({
           {replayActive ? <X size={14} /> : <Play size={14} />}
           {replayActive ? 'Exit Replay' : 'Start Replay'}
         </button>
+
+        {!replayActive && (
+          <button
+            onClick={onRandomReplay}
+            disabled={!canRandomReplay}
+            title="Start at a random historical candle"
+            className="flex items-center justify-center gap-1.5 rounded-sm border border-accent/60 bg-accent-dim px-3 py-2 text-[12px] font-bold text-accent transition-colors hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-40 h-8 shrink-0"
+          >
+            <Shuffle size={14} /> Random Replay
+          </button>
+        )}
 
         <Tooltip content={fullscreen ? 'Exit fullscreen (F)' : 'Fullscreen (F)'}>
           <button

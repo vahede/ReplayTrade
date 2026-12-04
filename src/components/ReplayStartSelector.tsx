@@ -1,4 +1,4 @@
-import { Check, X } from 'lucide-react';
+import { Check, Shuffle, X } from 'lucide-react';
 import type { Candle } from '../types/market';
 import type { Timeframe } from '../types/market';
 import { formatCandleDate } from '../utils/candleUtils';
@@ -10,6 +10,8 @@ interface ReplayStartSelectorProps {
   timeframe: Timeframe;
   decimals: number;
   onCancel: () => void;
+  onRandomReplay: () => void;
+  canRandomReplay: boolean;
   onConfirm: () => void;
 }
 
@@ -23,6 +25,8 @@ export function ReplayStartSelector({
   timeframe,
   decimals,
   onCancel,
+  onRandomReplay,
+  canRandomReplay,
   onConfirm,
 }: ReplayStartSelectorProps) {
   const selected =
@@ -81,6 +85,14 @@ export function ReplayStartSelector({
             Click any candle on the chart to begin selection
           </div>
         )}
+        <button
+          onClick={onRandomReplay}
+          disabled={!canRandomReplay}
+          title="Start at a random historical candle"
+          className="flex items-center justify-center gap-1.5 rounded-sm border border-accent/60 bg-accent-dim px-3 py-2 text-[12px] font-bold text-accent transition-colors hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-40 mt-2 w-full"
+        >
+          <Shuffle size={14} /> Random Replay
+        </button>
       </div>
     </div>
   );
