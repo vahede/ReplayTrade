@@ -23,8 +23,8 @@ export function StatisticsPanel({
     return (
       <div className="flex flex-col items-center justify-center gap-2 px-4 py-10 text-center">
         <BarChart3 size={22} className="text-bg-border" />
-        <p className="text-[12px] text-text-muted">No statistics yet</p>
-        <p className="text-[10px] text-text-muted">Close trades to build up your stats.</p>
+        <p className="text-[12px] text-text-muted">暂无交易统计</p>
+        <p className="text-[10px] text-text-muted">平仓后将自动生成交易统计。</p>
       </div>
     );
   }
@@ -51,17 +51,17 @@ export function StatisticsPanel({
     <div className="flex flex-col gap-3 p-3">
       {/* Summary */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {stat('Total trades', String(perf.totalTrades))}
-        {stat('Win rate', formatPct(perf.winRate))}
-        {stat('Net P&L', formatCurrency(netPnl), netPnl >= 0 ? 'up' : 'down')}
-        {stat('Return', formatPct(returnPct), returnPct >= 0 ? 'up' : 'down')}
+        {stat('总交易笔数', String(perf.totalTrades))}
+        {stat('胜率', formatPct(perf.winRate))}
+        {stat('净盈亏', formatCurrency(netPnl), netPnl >= 0 ? 'up' : 'down')}
+        {stat('收益率', formatPct(returnPct), returnPct >= 0 ? 'up' : 'down')}
       </div>
 
       {/* Equity curve */}
       <div className="rounded-sm border border-bg-border bg-bg-panel p-2.5">
         <div className="mb-2 flex items-center justify-between">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">
-            Equity curve
+            净值曲线
           </span>
           <span className="font-mono text-[11px] text-text-secondary">
             {formatCurrency(currentEquity)}
@@ -72,17 +72,17 @@ export function StatisticsPanel({
 
       {/* Detail grid */}
       <div className="grid grid-cols-2 gap-2 font-mono text-[11px] sm:grid-cols-3">
-        {stat('Winning trades', String(perf.winningTrades), 'up')}
-        {stat('Losing trades', String(perf.losingTrades), 'down')}
-        {stat('Average win', formatCurrency(perf.avgWin), 'up')}
-        {stat('Average loss', formatCurrency(perf.avgLoss), 'down')}
-        {stat('Best trade', formatCurrency(perf.bestTrade), 'up')}
-        {stat('Worst trade', formatCurrency(perf.worstTrade), 'down')}
-        {stat('Profit factor', perf.profitFactor === Infinity ? '∞' : perf.profitFactor.toFixed(2))}
-        {stat('Max drawdown', formatPct(-perf.maxDrawdown), 'down')}
-        {stat('Avg R / trade', fmtR(perf.avgR), perf.avgR !== null ? (perf.avgR >= 0 ? 'up' : 'down') : undefined)}
-        {stat('Total R', fmtR(perf.totalR), perf.totalR !== null ? (perf.totalR >= 0 ? 'up' : 'down') : undefined)}
-        {stat('Realized P&L', formatCurrency(realizedPnl), realizedPnl >= 0 ? 'up' : 'down')}
+        {stat('盈利交易笔数', String(perf.winningTrades), 'up')}
+        {stat('亏损交易笔数', String(perf.losingTrades), 'down')}
+        {stat('平均盈利', formatCurrency(perf.avgWin), 'up')}
+        {stat('平均亏损', formatCurrency(perf.avgLoss), 'down')}
+        {stat('最大单笔盈利', formatCurrency(perf.bestTrade), 'up')}
+        {stat('最大单笔亏损', formatCurrency(perf.worstTrade), 'down')}
+        {stat('盈利因子', perf.profitFactor === Infinity ? '∞' : perf.profitFactor.toFixed(2))}
+        {stat('最大回撤', formatPct(-perf.maxDrawdown), 'down')}
+        {stat('平均每笔R倍数', fmtR(perf.avgR), perf.avgR !== null ? (perf.avgR >= 0 ? 'up' : 'down') : undefined)}
+        {stat('累计R倍数', fmtR(perf.totalR), perf.totalR !== null ? (perf.totalR >= 0 ? 'up' : 'down') : undefined)}
+        {stat('已实现盈亏', formatCurrency(realizedPnl), realizedPnl >= 0 ? 'up' : 'down')}
       </div>
     </div>
   );
@@ -92,7 +92,7 @@ export function EquityChart({ series }: { series: number[] }) {
   if (series.length < 2) {
     return (
       <div className="flex h-24 items-center justify-center font-mono text-[10px] text-text-muted">
-        Not enough data
+        数据不足
       </div>
     );
   }
@@ -101,7 +101,7 @@ export function EquityChart({ series }: { series: number[] }) {
   if (first === undefined || last === undefined) {
     return (
       <div className="flex h-24 items-center justify-center font-mono text-[10px] text-text-muted">
-        Not enough data
+        数据不足
       </div>
     );
   }
@@ -130,7 +130,7 @@ export function EquityChart({ series }: { series: number[] }) {
       preserveAspectRatio="none"
       className="h-24 w-full"
       role="img"
-      aria-label="Equity curve"
+      aria-label="净值曲线"
     >
       <defs>
         <linearGradient id="eqgrad" x1="0" y1="0" x2="0" y2="1">

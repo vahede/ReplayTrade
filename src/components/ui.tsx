@@ -157,7 +157,7 @@ export function Modal({
           </div>
           <button
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label="关闭弹窗"
             className="text-text-muted hover:text-text-primary"
           >
             <X size={16} />

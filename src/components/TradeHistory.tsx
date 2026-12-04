@@ -9,10 +9,10 @@ interface TradeHistoryProps {
 }
 
 const REASON_LABEL: Record<ClosedTrade['exitReason'], string> = {
-  manual: 'Manual',
-  'stop-loss': 'Stop-loss',
-  'take-profit': 'Take-profit',
-  'replay-ended': 'Replay ended',
+  manual: '手动平仓',
+  'stop-loss': '止损',
+  'take-profit': '止盈',
+  'replay-ended': '回放结束',
 };
 
 export function TradeHistory({ history, decimals, maxRows = 50 }: TradeHistoryProps) {
@@ -20,7 +20,7 @@ export function TradeHistory({ history, decimals, maxRows = 50 }: TradeHistoryPr
     return (
       <div className="flex flex-col items-center justify-center gap-2 px-4 py-10 text-center">
         <History size={22} className="text-bg-border" />
-        <p className="text-[12px] text-text-muted">No closed trades yet</p>
+        <p className="text-[12px] text-text-muted">暂无已平仓交易</p>
       </div>
     );
   }
@@ -33,16 +33,16 @@ export function TradeHistory({ history, decimals, maxRows = 50 }: TradeHistoryPr
         <thead>
           <tr className="border-b border-bg-border text-left text-[10px] uppercase tracking-wider text-text-muted">
             <Th>#</Th>
-            <Th>Symbol</Th>
-            <Th>Dir</Th>
-            <Th className="text-right">Entry</Th>
-            <Th className="text-right">Exit</Th>
-            <Th className="text-right">Qty</Th>
-            <Th className="text-right">P&L</Th>
-            <Th className="text-right">Ret</Th>
+            <Th>品种</Th>
+            <Th>方向</Th>
+            <Th className="text-right">开仓价</Th>
+            <Th className="text-right">平仓价</Th>
+            <Th className="text-right">数量</Th>
+            <Th className="text-right">盈亏</Th>
+            <Th className="text-right">收益率</Th>
             <Th className="text-right">R</Th>
-            <Th>Reason</Th>
-            <Th>Closed</Th>
+            <Th>平仓原因</Th>
+            <Th>平仓时间</Th>
           </tr>
         </thead>
         <tbody>
@@ -58,7 +58,7 @@ export function TradeHistory({ history, decimals, maxRows = 50 }: TradeHistoryPr
                       t.direction === 'long' ? 'bg-up-dim text-up' : 'bg-down-dim text-down'
                     }`}
                   >
-                    {t.direction === 'long' ? 'L' : 'S'}
+                    {t.direction === 'long' ? '多' : '空'}
                   </span>
                 </Td>
                 <Td className="text-right text-text-primary">{formatPrice(t.entryPrice, decimals)}</Td>

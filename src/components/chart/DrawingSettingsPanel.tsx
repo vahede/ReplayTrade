@@ -3,6 +3,8 @@ import { PALETTE, STYLE_PRESETS, TOOL_LABELS } from '../../drawing';
 import type { Drawing, DrawingStyle, PresetId } from '../../drawing';
 import { formatPrice } from '../../utils/tradingCalculations';
 
+const PRESET_LABELS = { default: '默认', support: '支撑', resistance: '阻力', trend: '趋势', risk: '风险', reward: '收益', annotation: '标注' } as const;
+
 const FILLABLE_TYPES = new Set(['rectangle', 'circle', 'ellipse', 'triangle', 'polygon', 'longPosition', 'shortPosition', 'riskReward']);
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -87,13 +89,13 @@ export function DrawingSettingsPanel({
       className="flex w-56 flex-col gap-2.5 rounded-md border border-bg-border bg-bg-panel/95 p-3 shadow-neo backdrop-blur-sm"
       onPointerDown={(e) => e.stopPropagation()}
       role="dialog"
-      aria-label={`${TOOL_LABELS[drawing.type]} settings`}
+      aria-label={`${TOOL_LABELS[drawing.type]}设置`}
     >
       <div className="flex items-center justify-between">
         <span className="text-[11px] font-bold uppercase tracking-wider text-text-primary">
           {TOOL_LABELS[drawing.type]}
         </span>
-        <button type="button" onClick={onClose} aria-label="Close settings" className="text-text-muted hover:text-text-primary">
+        <button type="button" onClick={onClose} aria-label="关闭设置" className="text-text-muted hover:text-text-primary">
           <X size={14} />
         </button>
       </div>
@@ -105,37 +107,37 @@ export function DrawingSettingsPanel({
             key={p}
             type="button"
             onClick={() => onApplyPreset(p)}
-            title={`Preset: ${p}`}
-            aria-label={`Apply ${p} preset`}
+            title={`预设：${PRESET_LABELS[p]}`}
+            aria-label={`应用${PRESET_LABELS[p]}预设`}
             className="flex h-5 items-center rounded-sm border border-bg-border bg-bg-elevated px-1.5 text-[9px] uppercase tracking-wide text-text-secondary transition-colors hover:bg-bg-hover hover:text-text-primary"
             style={{ borderLeftWidth: 3, borderLeftColor: STYLE_PRESETS[p].strokeColor }}
           >
-            {p}
+            {PRESET_LABELS[p]}
           </button>
         ))}
       </div>
 
       {isText && (
-        <Field label="Text">
+        <Field label="文字">
           <textarea
             value={drawing.text ?? ''}
             onChange={(e) => onSetText(e.target.value)}
             rows={2}
             className={`${inputCls} h-auto py-1`}
-            placeholder="Type annotation…"
+            placeholder="输入标注文字…"
           />
         </Field>
       )}
 
       {/* Colors */}
-      <Field label="Color">
+      <Field label="颜色">
         <div className="flex items-center gap-1">
           {PALETTE.map((c) => (
             <button
               key={c}
               type="button"
               title={c}
-              aria-label={`Color ${c}`}
+              aria-label={`颜色 ${c}`}
               onClick={() => onUpdateStyle({ strokeColor: c, fillColor: c })}
               className="h-5 w-5 rounded-sm border border-black/40 transition-transform hover:scale-110"
               style={{
@@ -147,8 +149,8 @@ export function DrawingSettingsPanel({
           ))}
           <input
             type="color"
-            title="Custom color"
-            aria-label="Custom color"
+            title="自定义颜色"
+            aria-label="自定义颜色"
             value={s.strokeColor}
             onChange={(e) => onUpdateStyle({ strokeColor: e.target.value, fillColor: e.target.value })}
             className="h-5 w-6 cursor-pointer rounded-sm border border-bg-border bg-transparent p-0"
@@ -159,7 +161,7 @@ export function DrawingSettingsPanel({
       {!isText && (
         <>
           <div className="grid grid-cols-2 gap-2">
-            <Field label="Width">
+            <Field label="线宽">
               <input
                 type="number"
                 min={1}
@@ -170,20 +172,20 @@ export function DrawingSettingsPanel({
                 className={inputCls}
               />
             </Field>
-            <Field label="Line">
+            <Field label="线型">
               <select
                 value={s.strokeStyle}
                 onChange={(e) => onUpdateStyle({ strokeStyle: e.target.value as DrawingStyle['strokeStyle'] })}
                 className={inputCls}
               >
-                <option value="solid">Solid</option>
-                <option value="dashed">Dashed</option>
-                <option value="dotted">Dotted</option>
+                <option value="solid">实线</option>
+                <option value="dashed">虚线</option>
+                <option value="dotted">点线</option>
               </select>
             </Field>
           </div>
           {isFillable && (
-            <Field label={`Fill opacity — ${Math.round(s.fillOpacity * 100)}%`}>
+            <Field label={`填充透明度 — ${Math.round(s.fillOpacity * 100)}%`}>
               <input
                 type="range"
                 min={0}
@@ -199,7 +201,7 @@ export function DrawingSettingsPanel({
       )}
 
       {isText && (
-        <Field label="Font size">
+        <Field label="字号">
           <input
             type="number"
             min={10}
@@ -215,38 +217,38 @@ export function DrawingSettingsPanel({
       {anchor && (
         <div className="rounded-sm border border-bg-border bg-bg-elevated px-2 py-1.5 font-mono text-[10px] text-text-secondary">
           <div className="flex justify-between">
-            <span className="text-text-muted">Price</span>
+            <span className="text-text-muted">价格</span>
             <span className="text-text-primary">{formatPrice(anchor.price, decimals)}</span>
           </div>
           <div className="mt-0.5 flex justify-between">
-            <span className="text-text-muted">Time</span>
-            <span className="text-text-primary">{new Date(anchor.time * 1000).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+            <span className="text-text-muted">时间</span>
+            <span className="text-text-primary">{new Date(anchor.time * 1000).toLocaleString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })}</span>
           </div>
         </div>
       )}
 
       {/* Actions */}
       <div className="grid grid-cols-2 gap-1.5">
-        <ActionBtn title="Duplicate drawing" onClick={onDuplicate}>
-          <Copy size={12} /> Duplicate
+        <ActionBtn title="复制绘图" onClick={onDuplicate}>
+          <Copy size={12} /> 复制
         </ActionBtn>
-        <ActionBtn title={drawing.locked ? 'Unlock drawing' : 'Lock drawing'} onClick={onLock}>
-          {drawing.locked ? <LockOpen size={12} /> : <Lock size={12} />} {drawing.locked ? 'Unlock' : 'Lock'}
+        <ActionBtn title={drawing.locked ? '解锁绘图' : '锁定绘图'} onClick={onLock}>
+          {drawing.locked ? <LockOpen size={12} /> : <Lock size={12} />} {drawing.locked ? '解锁' : '锁定'}
         </ActionBtn>
-        <ActionBtn title={drawing.visible ? 'Hide drawing' : 'Show drawing'} onClick={onHide}>
-          {drawing.visible ? <EyeOff size={12} /> : <Eye size={12} />} {drawing.visible ? 'Hide' : 'Show'}
+        <ActionBtn title={drawing.visible ? '隐藏绘图' : '显示绘图'} onClick={onHide}>
+          {drawing.visible ? <EyeOff size={12} /> : <Eye size={12} />} {drawing.visible ? '隐藏' : '显示'}
         </ActionBtn>
-        <ActionBtn title="Bring to front" onClick={() => onLayer('front')}>
-          <BringToFront size={12} /> Front
+        <ActionBtn title="置于顶层" onClick={() => onLayer('front')}>
+          <BringToFront size={12} /> 置顶
         </ActionBtn>
-        <ActionBtn title="Send to back" onClick={() => onLayer('back')}>
-          <SendToBack size={12} /> Back
+        <ActionBtn title="置于底层" onClick={() => onLayer('back')}>
+          <SendToBack size={12} /> 置底
         </ActionBtn>
-        <ActionBtn title="Move up / down one layer" onClick={() => onLayer('forward')}>
-          <Layers size={12} /> Layer
+        <ActionBtn title="调整绘图层级" onClick={() => onLayer('forward')}>
+          <Layers size={12} /> 层级
         </ActionBtn>
-        <ActionBtn title="Delete drawing" danger onClick={onDelete} className="col-span-2">
-          <Trash2 size={12} /> Delete
+        <ActionBtn title="删除绘图" danger onClick={onDelete} className="col-span-2">
+          <Trash2 size={12} /> 删除
         </ActionBtn>
       </div>
     </div>

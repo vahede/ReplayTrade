@@ -1,6 +1,6 @@
 import { Camera, CandlestickChart, CircleHelp, Expand, Maximize2, Minimize2, PanelsTopLeft, Play, Shuffle, X } from 'lucide-react';
 import type { DataSource, DataSourceOption, Timeframe } from '../types/market';
-import { SYMBOLS, TIME_FRAMES } from '../types/market';
+import { SYMBOLS, TIME_FRAMES, timeframeLabel } from '../types/market';
 import { formatCurrency, formatPct } from '../utils/tradingCalculations';
 import { Tooltip } from './ui';
 
@@ -70,17 +70,17 @@ export function Header({
         <div className="leading-tight">
           <div className="text-[14px] font-bold tracking-tight text-text-primary">ReplayTrade</div>
           <div className="text-[9px] font-medium uppercase tracking-widest text-text-muted">
-            Bar Replay · Practice
+            K线回放 · 模拟交易
           </div>
         </div>
         {source === 'demo' && (
           <span className="ml-1 rounded-sm border border-yellow-500/50 bg-yellow-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-yellow-400">
-            Demo
+            模拟数据
           </span>
         )}
         {source === 'binance' && (
           <span className="ml-1 rounded-sm border border-up/50 bg-up-dim px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-up">
-            Live Data
+            真实行情
           </span>
         )}
         {source === 'oanda' && (
@@ -93,7 +93,7 @@ export function Header({
       <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex items-center gap-1.5">
           <label htmlFor="hdr-symbol" className="sr-only">
-            Market symbol
+            交易品种
           </label>
           <select
             id="hdr-symbol"
@@ -109,7 +109,7 @@ export function Header({
             ))}
           </select>
           <label htmlFor="hdr-tf" className="sr-only">
-            Timeframe
+            K线周期
           </label>
           <select
             id="hdr-tf"
@@ -120,26 +120,26 @@ export function Header({
           >
             {TIME_FRAMES.map((t) => (
               <option key={t} value={t}>
-                {t}
+                {timeframeLabel(t)}
               </option>
             ))}
           </select>
           {availableSources.length > 1 && (
             <>
               <label htmlFor="hdr-source" className="sr-only">
-                Data source
+                数据来源
               </label>
               <select
                 id="hdr-source"
                 value={sourceOption}
                 onChange={(e) => onSourceChange(e.target.value as DataSourceOption)}
                 disabled={replayActive}
-                title={sourceOption === 'oanda' ? 'OANDA v20 (needs API key)' : 'Binance public market data'}
+                title={sourceOption === 'oanda' ? 'OANDA v20（需要 API 密钥）' : '币安公开行情数据'}
                 className="h-8 cursor-pointer rounded-sm border border-bg-border bg-bg-elevated px-2 font-mono text-[12px] font-semibold text-text-primary outline-none transition-colors hover:border-accent focus:border-accent disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {availableSources.map((s) => (
                   <option key={s} value={s}>
-                    {s === 'oanda' ? 'OANDA' : 'Binance'}
+                    {s === 'oanda' ? 'OANDA' : '币安'}
                   </option>
                 ))}
               </select>
@@ -157,34 +157,34 @@ export function Header({
           }`}
         >
           {replayActive ? <X size={14} /> : <Play size={14} />}
-          {replayActive ? 'Exit Replay' : 'Start Replay'}
+          {replayActive ? '退出回放' : '开始回放'}
         </button>
 
         {!replayActive && (
           <button
             onClick={onRandomReplay}
             disabled={!canRandomReplay}
-            title="Start at a random historical candle"
+            title="从随机历史K线开始回放"
             className="flex items-center justify-center gap-1.5 rounded-sm border border-accent/60 bg-accent-dim px-3 py-2 text-[12px] font-bold text-accent transition-colors hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-40 h-8 shrink-0"
           >
-            <Shuffle size={14} /> Random Replay
+            <Shuffle size={14} /> 随机回放
           </button>
         )}
 
-        <Tooltip content={fullscreen ? 'Exit fullscreen (F)' : 'Fullscreen (F)'}>
+        <Tooltip content={fullscreen ? '退出全屏（F）' : '全屏（F）'}>
           <button
             onClick={onToggleFullscreen}
-            aria-label={fullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+            aria-label={fullscreen ? '退出全屏' : '进入全屏'}
             className="flex h-8 w-8 items-center justify-center rounded-sm border border-bg-border bg-bg-elevated text-text-secondary transition-colors hover:border-accent hover:text-text-primary"
           >
             {fullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
           </button>
         </Tooltip>
 
-        <Tooltip content={chartExpanded ? 'Exit chart focus (Esc)' : 'Focus chart (hide side panel)'}>
+        <Tooltip content={chartExpanded ? '退出图表专注模式（Esc）' : '专注图表（隐藏侧栏）'}>
           <button
             onClick={onToggleChartExpanded}
-            aria-label={chartExpanded ? 'Exit chart focus' : 'Focus chart'}
+            aria-label={chartExpanded ? '退出图表专注模式' : '专注图表'}
             className={`flex h-8 w-8 items-center justify-center rounded-sm border transition-colors hover:border-accent hover:text-text-primary ${
               chartExpanded
                 ? 'border-accent bg-accent-dim text-accent'
@@ -195,20 +195,20 @@ export function Header({
           </button>
         </Tooltip>
 
-        <Tooltip content="Shortcuts (Alt+H)">
+        <Tooltip content="快捷键（Alt+H）">
           <button
             onClick={onShowHelp}
-            aria-label="Keyboard shortcuts"
+            aria-label="快捷键"
             className="flex h-8 w-8 items-center justify-center rounded-sm border border-bg-border bg-bg-elevated text-text-secondary transition-colors hover:border-accent hover:text-text-primary"
           >
             <CircleHelp size={14} />
           </button>
         </Tooltip>
 
-        <Tooltip content="Save chart image (PNG)">
+        <Tooltip content="保存图表图片（PNG）">
           <button
             onClick={onTakeScreenshot}
-            aria-label="Save chart image"
+            aria-label="保存图表图片"
             className="flex h-8 w-8 items-center justify-center rounded-sm border border-bg-border bg-bg-elevated text-text-secondary transition-colors hover:border-accent hover:text-text-primary"
           >
             <Camera size={14} />
@@ -228,12 +228,12 @@ export function Header({
         )}
 
         <div className="text-right font-mono leading-tight">
-          <div className="text-[9px] uppercase tracking-wider text-text-muted">Balance</div>
+          <div className="text-[9px] uppercase tracking-wider text-text-muted">账户余额</div>
           <div className="text-[13px] font-bold text-text-primary">{formatCurrency(balance)}</div>
         </div>
 
         <div className="text-right font-mono leading-tight">
-          <div className="text-[9px] uppercase tracking-wider text-text-muted">P&L</div>
+          <div className="text-[9px] uppercase tracking-wider text-text-muted">盈亏</div>
           <div className={`text-[13px] font-bold ${pnlPositive ? 'text-up' : 'text-down'}`}>
             {formatCurrency(totalPnl)}{' '}
             <span className="text-[10px]">

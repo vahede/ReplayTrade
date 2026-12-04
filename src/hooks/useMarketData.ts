@@ -108,7 +108,7 @@ export function useMarketData(): UseMarketDataResult {
               });
         if (controller.signal.aborted) return;
         if (result.length === 0) {
-          setError('The market data service returned no candles for this range.');
+          setError('行情服务未返回该时间范围内的K线数据。');
           setCandles([]);
           setSource(null);
           return;
@@ -116,7 +116,7 @@ export function useMarketData(): UseMarketDataResult {
         const first = result[0];
         const last = result[result.length - 1];
         if (!first || !last) {
-          setError('The market data service returned no candles for this range.');
+          setError('行情服务未返回该时间范围内的K线数据。');
           setCandles([]);
           setSource(null);
           return;
@@ -127,7 +127,7 @@ export function useMarketData(): UseMarketDataResult {
         setProgress({ loadedBatches: lastBatches, totalBatches: lastBatches, pct: 100 });
       } catch (err) {
         if (controller.signal.aborted) return;
-        const message = err instanceof Error ? err.message : 'Failed to load market data.';
+        const message = err instanceof Error ? err.message : '行情加载失败。';
         setError(message);
         setSource(null);
         setCandles([]);
