@@ -4,6 +4,10 @@ import { SIX_MONTHS_MS, TIME_FRAME_MS, binanceSymbolFor, marketSourceFor, oandaI
 import { fetchHistoricalCandles, fetchOandaCandles } from '../services/marketDataService';
 import type { LoadProgress } from '../services/marketDataService';
 import { generateDemoData } from '../utils/demoDataGenerator';
+import { getOandaEnv } from '../services/marketDataService';
+import { fetchStockCandles } from '../services/stockDataService';
+import { loadCachedCandles, saveCachedCandles } from '../services/candleCache';
+import { normalizeCandles } from '../utils/candleUtils';
 
 export interface DataRange {
   from: number;
@@ -88,24 +92,38 @@ export function useMarketData(): UseMarketDataResult {
           }
         };
         const source = opts?.source ?? marketSourceFor(symbol);
-        const result =
-          source === 'oanda'
+        const cacheKey = `${source}:${source === 'oanda' ? getOandaEnv() + ':' : ''}${symbol}:${timeframe}`;
+        const end = source === 'alpaca' ? to - 16 * 60_000 : to;
+        const cached = await loadCachedCandles(cacheKey);
+        if (controller.signal.aborted) return;
+        const interval = TIME_FRAME_MS[timeframe];
+        const fresh = cached && cached.from <= from && cached.to >= end - Math.max(15 * 60_000, interval) && cached.to <= end && Date.now() - cached.fullAt < 7 * 86400_000;
+        const incremental = cached && cached.from <= from && cached.to < end && cached.to >= from && Date.now() - cached.fullAt < 7 * 86400_000;
+        const start = incremental ? Math.max(from, cached.to - 2 * interval) : from;
+        const fetchRange = async (): Promise<Candle[]> => source === 'alpaca' ? fetchStockCandles(symbol, timeframe, start, end, controller.signal, onProgress) : source === 'oanda'
             ? await fetchOandaCandles({
                 instrument: oandaInstrumentFor(symbol),
                 timeframe,
-                startTime: from,
-                endTime: to,
+                startTime: start,
+                endTime: end,
                 signal: controller.signal,
                 onProgress,
               })
             : await fetchHistoricalCandles({
                 symbol: binanceSymbolFor(symbol),
                 interval: timeframe,
-                startTime: from,
-                endTime: to,
+                startTime: start,
+                endTime: end,
                 signal: controller.signal,
                 onProgress,
               });
+        let result: Candle[];
+        if (fresh && cached) result = cached.candles.filter((c) => c.time * 1000 >= from);
+        else {
+          const fetched = await fetchRange();
+          result = normalizeCandles(incremental && cached ? [...cached.candles.filter((c) => c.time * 1000 < start), ...fetched] : fetched).filter((c) => c.time * 1000 >= from && c.time * 1000 <= end);
+          if (result.length && !controller.signal.aborted) void saveCachedCandles(cacheKey, result, from, end, incremental && cached ? cached.fullAt : Date.now());
+        }
         if (controller.signal.aborted) return;
         if (result.length === 0) {
           setError('行情服务未返回该时间范围内的K线数据。');

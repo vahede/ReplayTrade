@@ -17,14 +17,21 @@ export interface MarketSymbol {
   name: string;
   /** OANDA v20 instrument name (e.g. XAU_USD). Present ⇒ this market is loaded from OANDA. */
   oandaInstrument?: string;
+  stock?: boolean;
   /** Reference price used only for demo-data fallback generation */
   basePrice: number;
   decimals: number;
 }
 
-export type DataSource = 'binance' | 'oanda' | 'demo';
+export type DataSource = 'binance' | 'oanda' | 'alpaca' | 'demo';
 export type DataSourceOption = Exclude<DataSource, 'demo'>;
 
+const US_STOCKS: [string, string, number][] = [
+  ['QQQ', '纳斯达克100 ETF', 500], ['VOO', '标普500 ETF', 550],
+  ['AAPL', '苹果', 200], ['MSFT', '微软', 400], ['NVDA', '英伟达', 150],
+  ['GOOGL', 'Alphabet（谷歌）', 180], ['AMZN', '亚马逊', 200],
+  ['META', 'Meta', 600], ['TSLA', '特斯拉', 250],
+];
 export const SYMBOLS: MarketSymbol[] = [
   {
     symbol: 'XAUUSD',
@@ -38,6 +45,7 @@ export const SYMBOLS: MarketSymbol[] = [
   { symbol: 'BTC/USDT', binanceSymbol: 'BTCUSDT', name: '比特币', basePrice: 67_000, decimals: 1 },
   { symbol: 'ETH/USDT', binanceSymbol: 'ETHUSDT', name: '以太坊', basePrice: 3_300, decimals: 2 },
   { symbol: 'SOL/USDT', binanceSymbol: 'SOLUSDT', name: 'Solana', basePrice: 168, decimals: 3 },
+  ...US_STOCKS.map(([symbol, name, basePrice]) => ({ symbol, name, basePrice, binanceSymbol: '', stock: true, decimals: 2 })),
 ];
 
 /**
@@ -51,6 +59,7 @@ export function binanceSymbolFor(symbol: string): string {
 
 /** Which providers a market symbol can be loaded from. */
 export function availableSources(symbol: string): DataSourceOption[] {
+  if (SYMBOLS.find((s) => s.symbol === symbol)?.stock) return ['alpaca'];
   const sources: DataSourceOption[] = ['binance'];
   if (SYMBOLS.find((s) => s.symbol === symbol)?.oandaInstrument) sources.push('oanda');
   return sources;
@@ -67,7 +76,7 @@ export function storedSourceFor(symbol: string): DataSourceOption {
   } catch {
     /* ignore */
   }
-  return 'binance';
+  return sources[0] ?? 'binance';
 }
 
 export function persistSourceChoice(symbol: string, source: DataSourceOption): void {

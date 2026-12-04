@@ -41,6 +41,8 @@ import { pickRandomReplayStart, REPLAY_SPEEDS } from './utils/replayEngine';
 import type { DataRange } from './hooks/useMarketData';
 import type { LoadProgress } from './services/marketDataService';
 import { formatShortDate } from './utils/candleUtils';
+import { setAlpacaCredentials, hasAlpacaCredentials } from './services/stockDataService';
+import { cacheStats, clearCandleCache, CACHE_LIMIT_BYTES } from './services/candleCache';
 
 const STORAGE_SYMBOL = 'replaytrade:symbol';
 const STORAGE_TF = 'replaytrade:timeframe';
@@ -876,6 +878,7 @@ export default function App() {
               oandaEnv={oandaEnv}
               onOandaTokenChange={handleOandaTokenChange}
               onOandaEnvChange={handleOandaEnvChange}
+              onReloadMarket={() => void market.load(symbol, timeframe)}
             />
           )}
         </div>
@@ -1121,6 +1124,11 @@ function MobileStatusStrip({
               <Radio size={9} /> OANDA
             </span>
           )}
+          {source === 'alpaca' && (
+            <span className="flex items-center gap-1 rounded-sm border border-accent/60 bg-accent-dim px-1.5 py-px text-[9px] font-semibold uppercase text-accent">
+              <Radio size={9} /> Alpaca · 延迟历史行情
+            </span>
+          )}
           {source === 'demo' && (
             <span className="rounded-sm border border-yellow-500/50 bg-yellow-500/10 px-1.5 py-px text-[9px] font-semibold uppercase text-yellow-400">
               模拟数据
@@ -1207,6 +1215,7 @@ function SessionDetails({
   oandaEnv,
   onOandaTokenChange,
   onOandaEnvChange,
+  onReloadMarket,
 }: {
   symbol: string;
   timeframe: Timeframe;
@@ -1224,14 +1233,21 @@ function SessionDetails({
   oandaEnv: 'practice' | 'live';
   onOandaTokenChange: (v: string) => void;
   onOandaEnvChange: (v: 'practice' | 'live') => void;
+  onReloadMarket: () => void;
 }) {
+  const [stockKey, setStockKey] = useState('');
+  const [stockSecret, setStockSecret] = useState('');
+  const [stockConfigured, setStockConfigured] = useState(hasAlpacaCredentials);
+  const [cacheInfo, setCacheInfo] = useState('读取中…');
+  const refreshCache = () => void cacheStats().then((s) => setCacheInfo(s ? `${(s.bytes / 1048576).toFixed(2)} MB / ${(CACHE_LIMIT_BYTES / 1048576).toFixed(0)} MB（${s.count}组）` : '缓存不可用'));
+  useEffect(() => { void cacheStats().then((s) => setCacheInfo(s ? `${(s.bytes / 1048576).toFixed(2)} MB / ${(CACHE_LIMIT_BYTES / 1048576).toFixed(0)} MB（${s.count}组）` : '缓存不可用')); }, [candleCount]);
   const revealedPct =
     replay.candles.length > 0 ? ((replay.currentReplayIndex + 1) / replay.candles.length) * 100 : 0;
 
   const rows: [string, string][] = [
     ['交易品种', symbol],
     ['K线周期', timeframeLabel(timeframe)],
-    ['数据来源', source === 'binance' ? '币安（真实行情）' : source === 'oanda' ? 'OANDA（真实行情）' : source === 'demo' ? '模拟数据（本地）' : '—'],
+    ['数据来源', source === 'binance' ? '币安（真实行情）' : source === 'oanda' ? 'OANDA（真实行情）' : source === 'alpaca' ? 'Alpaca（SIP 延迟历史行情）' : source === 'demo' ? '模拟数据（本地）' : '—'],
     ['已加载K线数', candleCount.toLocaleString()],
     [
       '数据覆盖区间',
@@ -1326,6 +1342,22 @@ function SessionDetails({
           <p className="mt-1.5 text-[10px] leading-snug text-text-muted">
             令牌仅保存在当前浏览器中。选中 XAU/USD 时，保存后将重新加载行情。
           </p>
+        </div>
+        <div className="rounded-sm border border-bg-border bg-bg-elevated p-2.5">
+          <div className="mb-2 text-[11px] font-semibold">美股行情 · Alpaca</div>
+          <p className="mb-2 text-[10px] text-text-muted">QQQ、VOO、MAG7。请使用个人模拟账户 API 密钥，密钥仅在当前页面内存使用，经同源行情代理发送至 Alpaca。刷新页面后需重新填写；历史缓存不含密钥。<a href="https://alpaca.markets/" target="_blank" rel="noreferrer" className="text-accent">申请账户</a></p>
+          <input type="password" autoComplete="off" aria-label="Alpaca API Key ID" placeholder="API Key ID" value={stockKey} onChange={(e) => setStockKey(e.target.value)} className="mb-1 h-8 w-full rounded border border-bg-border bg-bg-panel px-2 text-[11px]" />
+          <input type="password" autoComplete="off" aria-label="Alpaca Secret Key" placeholder="Secret Key" value={stockSecret} onChange={(e) => setStockSecret(e.target.value)} className="mb-1 h-8 w-full rounded border border-bg-border bg-bg-panel px-2 text-[11px]" />
+          <div className="flex gap-2">
+            <button disabled={!stockKey.trim() || !stockSecret.trim()} onClick={() => { setAlpacaCredentials(stockKey.trim(), stockSecret.trim()); setStockKey(''); setStockSecret(''); setStockConfigured(true); if (availableSources(symbol).includes('alpaca') && replay.mode === 'idle') onReloadMarket(); }} className="rounded border border-accent px-2 py-1 text-[11px] disabled:opacity-40">保存并加载</button>
+            <button onClick={() => { setAlpacaCredentials('', ''); setStockConfigured(false); setStockKey(''); setStockSecret(''); }} className="rounded border border-bg-border px-2 py-1 text-[11px]">清除密钥</button>
+            <span className="text-[10px] text-text-muted">{stockConfigured ? '本次会话已配置' : '未配置'}</span>
+          </div>
+        </div>
+        <div className="rounded-sm border border-bg-border bg-bg-elevated p-2.5">
+          <div className="mb-1 text-[11px] font-semibold">本地行情缓存</div>
+          <p className="text-[10px] text-text-muted">{cacheInfo} · 自动淘汰旧缓存</p>
+          <button onClick={() => void clearCandleCache().then(refreshCache)} className="mt-2 rounded border border-bg-border px-2 py-1 text-[11px]">清理行情缓存</button>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
